@@ -15,7 +15,7 @@ import {
 export const fps = 30
 const width = 1080,
   height = 1920,
-  bitrate = 13_000_000
+  bitrate = 13_500_000
 
 export async function movie(frames, draw, progress, signal, samples) {
   if (!(await canEncodeVideo('avc', { width, height, bitrate }))) {
@@ -31,7 +31,7 @@ export async function movie(frames, draw, progress, signal, samples) {
     codec: 'avc',
     quality: new Quality({ bitrate }),
     latencyMode: 'quality',
-    keyFrameInterval: 1,
+    keyFrameInterval: 4,
   })
   output.addVideoTrack(video, { frameRate: fps })
   let audio

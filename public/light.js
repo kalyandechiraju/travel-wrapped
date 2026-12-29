@@ -60,8 +60,8 @@ void main() {
     // locked to geography, filtered out as the Earth shrinks.
     vec2 grid=coord*vec2(7808.,3904.);
     float detail=1.-smoothstep(.30,.58,max(length(dx*vec2(7808.,3904.)),length(dy*vec2(7808.,3904.))));
-    vec2 lamp=fract(grid)-.5;
-    float intensity=.45+.46*hash(floor(grid))+exp(-dot(lamp,lamp)*18.)*1.32;
+    vec2 lamp=fract(grid)-.5-.51*(vec2(hash(floor(grid)+47.),hash(floor(grid)+8.))-.5);
+    float intensity=.49+.41*hash(floor(grid))+exp(-dot(lamp,lamp)*21.)*1.26;
     dusk+=vec3(1.,.56,.19)*pow(max(0.,city-.092)*1.22,.84)*1.48*mix(1.,intensity,detail);
     dusk+=vec3(.21,.22,.25)*smoothstep(.48,.96,city);
     color=mix(dusk,daySide,daylight);

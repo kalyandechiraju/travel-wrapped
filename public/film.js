@@ -160,7 +160,7 @@ function recap(c, plan, cam, flags, u) {
   }
   c.save()
   const reveal = smooth((u - 0.46) / 0.53)
-  c.translate(540, 1560 + 590 * (1 - reveal))
+  c.translate(540, 1560 + 660 * (1 - reveal))
   c.rotate(-0.035)
   c.save()
   c.beginPath()
@@ -227,8 +227,8 @@ export async function renderer() {
       tracks(c, plan, cam, leg, t, frame, smooth(zoom))
       curtain(c, 0, 420, '#0209188f', '#02091800')
       curtain(c, 1270, 650, '#020a1900', '#020919ef')
-      const leave = leg.end === plan.recap ? 0 : smooth((frame - leg.end + 8) / 8)
-      const fade = (1 - smooth(zoom * 4)) * (1 - leave)
+      const leave = smooth((frame - leg.end + 8) / 8)
+      const fade = 1 - leave
       c.save()
       c.globalAlpha = fade
       if (fade > 0) {
