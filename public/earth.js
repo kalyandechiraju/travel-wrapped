@@ -63,6 +63,7 @@ async function build() {
   await texture(0, 'world', 'earth')
   await texture(2, 'shore', 'shore', true)
   await texture(3, 'relief', 'relief', true)
+  await texture(4, 'cover', 'cover', true)
   let night
   function draw(ctx, cam) {
     gl.uniform1f(loc('bright'), cam.daylight ? 1 : 0)

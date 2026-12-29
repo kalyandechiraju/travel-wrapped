@@ -4,6 +4,7 @@
 export const daylightShader = `
 uniform highp sampler2DArray shore;
 uniform highp sampler2DArray relief;
+uniform highp sampler2DArray cover;
 uniform float bright;
 
 // Very fine, earth-fixed pigment breaks up smooth plains. Fade it before
@@ -37,22 +38,27 @@ vec3 atlas(vec2 coord,vec2 dx,vec2 dy,vec3 tex,float facing,vec3 p){
   float detail=(h-blur)*(1.-smoothstep(.4,1.9,footprint));
   h+=.5*detail*smoothstep(.15,.48,abs(farLand-.5));
 
-  // Give vegetation, arid land, exposed rock and ice their own palettes.
-  float green=smoothstep(.09,.32,tex.g+.24*tex.r);
-  float dry=smoothstep(.21,.64,tex.r+.85*(tex.r-tex.g));
-  float rock=smoothstep(.18,.5,tex.b)*smoothstep(.13,.32,tex.r);
-  float snow=smoothstep(.37,.81,min(tex.r,tex.b));
-  vec3 land=mix(vec3(.238,.48,.315),vec3(.44,.668,.34),green);
-  land=mix(land,mix(vec3(.63,.694,.434),vec3(.915,.787,.546),smoothstep(.36,.8,tex.r)),dry);
-  land=mix(land,vec3(.70,.705,.614),rock*.73);
+  // Reflectance from the unshaded NASA base map. Keep its contrast at
+  // field/forest scale independent of the direction of the terrain lighting.
+  float value=textureGrad(cover,tile,dx,dy).r;
+  float local=textureLod(cover,tile,2.6).r;
+  float mottling=clamp(value-local,-.096,.096)*(1.-smoothstep(1.8,6.,footprint))*smoothstep(.65,1.,farLand);
+  float reflectance=clamp(value+.48*mottling,.235,1.);
+  float green=smoothstep(.265,.553,reflectance);
+  float dry=smoothstep(.145,.54,tex.r+.86*(tex.r-tex.g));
+  float rock=smoothstep(.24,.53,tex.b)*(1.-smoothstep(.01,.07,abs(tex.r-tex.b)));
+  float snow=smoothstep(.68,.935,value)*smoothstep(.4,.76,min(tex.r,tex.b));
+  vec3 foliage=mix(vec3(.208,.437,.267),vec3(.507,.701,.369),green);
+  vec3 sand=mix(vec3(.581,.596,.355),vec3(.854,.72,.535),smoothstep(.535,.852,reflectance));
+  vec3 land=mix(foliage,sand,dry);
+  land=mix(land,vec3(.62,.632,.562),rock*.78);
   land=mix(land,vec3(.84,.89,.935),snow);
-  float slope=clamp((h-.633)*1.43,-.49,.48);
+  land+=vec3(.32,.28,.21)*mottling;
+  float slope=clamp((h-.633)*.855,-.31,.29);
   slope*=mix(.25,1.,smoothstep(.62,.98,mask));
-  // Preserve blue shadows and some detail on the sunlit side of snowfields.
   if(slope>0.)slope*=1.-.73*snow;
   land*=1.+slope;
-  land+=vec3(.061,.049,.025)*max(0.,slope)*2.;
-  land*=1.-.12*(1.-smoothstep(.48,1.,nearLand))*(1.-wide);
+  land*=1.-.095*(1.-smoothstep(.48,1.,nearLand))*(1.-wide);
 
   // Shelf colour follows bathymetry. The ocean-bottom raster adds local
   // variation even across deep water of similar depth.
@@ -67,7 +73,7 @@ vec3 atlas(vec2 coord,vec2 dx,vec2 dy,vec3 tex,float facing,vec3 p){
   vec2 pigment=coord*vec2(32768.,16384.);
   float tint=.074*flecks(pigment)*(1.-smoothstep(.23,.65,footprint))
     +.059*flecks(pigment*.43)*(1.-smoothstep(.38,1.2,footprint));
-  land+=vec3(.87,1.,.53)*tint;
+  land+=vec3(.42,.53,.28)*tint;
   water+=tint*.16;
   vec3 color=mix(water,land,coast);
 
