@@ -33,7 +33,7 @@ function reset() {
   example = true
   $('credit').checked = true
   photos.clear()
-  $('style').value = 'cinematic'
+  $('style').value = 'daylight'
   title.value = sampleTitle
   trip.value = demo
 }
@@ -197,7 +197,7 @@ async function refresh() {
     plan.credit = $('credit').checked
     review(pairs, plan)
     for (const id of photos.keys()) if (!pairs.some((pair) => pair.to.id === id)) photos.delete(id)
-    const draw = await prepare(plan, new Map(photos), $('style').value === 'paper')
+    const draw = await prepare(plan, new Map(photos), $('style').value)
     if (id !== generation) return
     current = { plan, draw }
     seek.max = plan.frames - 1

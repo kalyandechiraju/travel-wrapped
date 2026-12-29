@@ -1,8 +1,10 @@
+import { daylightShader } from './daylight.js'
 import { paperShader } from './paper.js'
-// Eclipse, sunset and daylight share the same perspective ray/sphere intersection.
+// Daylight, night and paper share the same perspective ray/sphere intersection.
 // Derivatives at the date line use wrapped longitude, so mip selection stays local.
 export const fragment = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 uv;
 uniform vec3 eye, forward, right, up, sun;
 uniform float focal, cy, day, paper;
@@ -22,6 +24,7 @@ float stars(vec2 p) {
   return smoothstep(.83,1.,k)*exp(-dot(q,q)*280.);
 }
 ${paperShader}
+${daylightShader}
 void main() {
   vec2 screen=vec2(uv.x*1080.,(1.-uv.y)*1920.);
   vec3 ray=normalize(forward*focal+right*(screen.x-540.)+up*(cy-screen.y));
@@ -38,6 +41,9 @@ void main() {
   sky+=vec3(1.,.66,.37)*lens*.22;
   if(paper>.5)sky=vec3(.065,.14,.23)+vec3(.2,.13,.045)*uv.y
     +vec3(1.,.85,.52)*stars(screen/52.)*.85;
+  if(bright>.5){
+    sky=vec3(.061,.071,.111)+vec3(.44,.68,1.)*(.11*exp(min(0.,h)*38.)+.48*exp(min(0.,h)*335.));
+  }
   vec3 color=sky;
   if (h>0. && b<0.) {
     float root=sqrt(h);
@@ -46,6 +52,10 @@ void main() {
     vec2 dx=dFdx(coord),dy=dFdy(coord);
     dx.x-=round(dx.x); dy.x-=round(dy.x);
     vec3 tex=textureGrad(earth,coord,dx,dy).rgb;
+    if(bright>.5){
+      color=atlas(coord,dx,dy,tex,root,p);
+      color=mix(sky,color,smoothstep(0.,.0015,h));
+    }else{
     float city=textureGrad(night,coord,dx,dy).r;
     float water=smoothstep(.010,.060,tex.b-tex.r-max(0.,tex.g-tex.b))*(1.-smoothstep(.45,.72,tex.r));
     vec3 land=pow(max(tex,vec3(0.)),vec3(.72,.70,.77))*vec3(1.22,1.15,1.07);
@@ -72,8 +82,9 @@ void main() {
     color+=vec3(.67,.88,1.)*exp(-h*200.)*.55;
     if(paper>.5)color=printGlobe(coord,p,sunAngle,rim,dx,dy);
     color=mix(sky,color,smoothstep(0.,.0015,h));
+    }
   }
-  color*=1.-.18*dot(uv-.5,uv-.5);
+  if(bright<.5)color*=1.-.18*dot(uv-.5,uv-.5);
   color+=(hash(floor(screen))-.5)*mix(.015,.092,paper);
   frag=vec4(color,1.);
 }`

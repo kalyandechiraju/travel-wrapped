@@ -5,7 +5,11 @@ void main(){
   uv = vec2(gl_VertexID==1 ? 2. : 0., gl_VertexID==2 ? 2. : 0.);
   gl_Position=vec4(uv*2.-1.,0.,1.);
 }`
-export async function createEarth() {
+let active
+export function createEarth() {
+  return (active ??= build())
+}
+async function build() {
   const canvas = document.createElement('canvas')
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
   if (!gl) throw Error('Enable WebGL 2 in your browser to draw the globe.')
@@ -24,22 +28,44 @@ export async function createEarth() {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program))
   gl.useProgram(program)
   const loc = (k) => gl.getUniformLocation(program, k)
-  for (const [i, name] of ['world', 'night'].entries()) {
-    const image = new Image()
-    image.src = '/assets/' + name + '.jpg'
-    await image.decode()
-    const width = Math.min(image.width, gl.getParameter(gl.MAX_TEXTURE_SIZE))
-    const map = await createImageBitmap(image, { resizeWidth: width, resizeHeight: width / 2 })
-    gl.activeTexture(gl.TEXTURE0 + i)
-    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture())
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, map)
-    map.close()
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-    gl.generateMipmap(gl.TEXTURE_2D)
-    gl.uniform1i(loc(i ? 'night' : 'earth'), i)
+  const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE)
+  // Two single-channel arrays preserve coast and relief detail on 8K GPUs.
+  async function texture(unit, name, uniform, atlas = false) {
+    const side = Math.min(limit, 8192)
+    const layers = atlas ? 4 : 1
+    const target = atlas ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D
+    gl.activeTexture(gl.TEXTURE0 + unit)
+    gl.bindTexture(target, gl.createTexture())
+    const levels = Math.log2(side) + 1
+    if (atlas) gl.texStorage3D(target, levels, gl.R8, side, side / 2, layers)
+    else gl.texStorage2D(target, levels, gl.RGBA8, side, side / 2)
+    for (let i = 0; i < layers; i++) {
+      const src = '/assets/' + name + (atlas ? i : '') + (name === 'shore' ? '.png' : '.jpg')
+      const response = await fetch(src)
+      if (!response.ok) throw Error('Missing map layer ' + src)
+      const image = await createImageBitmap(await response.blob(), {
+        resizeWidth: side,
+        resizeHeight: side / 2,
+        colorSpaceConversion: 'none',
+      })
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      if (atlas)
+        gl.texSubImage3D(target, 0, 0, 0, i, side, side / 2, 1, gl.RED, gl.UNSIGNED_BYTE, image)
+      else gl.texSubImage2D(target, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, image)
+      image.close()
+      if (gl.getError() !== gl.NO_ERROR) throw Error('Could not load ' + src + ' in WebGL.')
+    }
+    gl.texParameteri(target, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(target, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+    gl.generateMipmap(target)
+    gl.uniform1i(loc(uniform), unit)
   }
-  return (ctx, cam) => {
+  await texture(0, 'world', 'earth')
+  await texture(2, 'shore', 'shore', true)
+  await texture(3, 'relief', 'relief', true)
+  let night
+  function draw(ctx, cam) {
+    gl.uniform1f(loc('bright'), cam.daylight ? 1 : 0)
     if (gl.isContextLost()) throw Error('Graphics context lost. Reload the page to retry.')
     if (canvas.width !== ctx.canvas.width) {
       canvas.width = ctx.canvas.width
@@ -52,4 +78,6 @@ export async function createEarth() {
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     ctx.drawImage(canvas, 0, 0, 1080, 1920)
   }
+  draw.loadNight = () => (night ??= texture(1, 'night', 'night'))
+  return draw
 }

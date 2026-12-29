@@ -10,6 +10,7 @@ const types = {
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
   '.jpg': 'image/jpeg',
+  '.png': 'image/png',
   '.woff2': 'font/woff2',
 }
 function file(path) {
@@ -22,7 +23,7 @@ function file(path) {
   const font = path.match(/^\/(barlow(?:-condensed)?)-(latin(?:-ext)?)-(\d00)\.woff2$/)
   if (font)
     return 'node_modules/@fontsource/' + font[1] + '/files/' + path.slice(1, -6) + '-normal.woff2'
-  if (/^\/(assets\/)?[\w-]+\.(html|js|css|jpg|json|svg)$/.test(path)) return 'public' + path
+  if (/^\/(assets\/)?[\w-]+\.(html|js|css|jpg|png|json|svg)$/.test(path)) return 'public' + path
 }
 const port = Number(process.env.PORT || 4173)
 export const server = createServer(async (req, res) => {

@@ -7,6 +7,7 @@ import { vehicle } from './vehicle.js'
 
 export async function looks() {
   const [earth, flag] = await Promise.all([createEarth(), flagFor('JP'), fonts()])
+  await earth.loadNight()
   const city = { city: 'Tokyo', cc: 'JP', lat: 35.6895, lon: 139.69171, id: 1850147 }
   const leg = arc({ lat: 37.566, lon: 126.9784 }, city)
   const canvas = document.createElement('canvas')

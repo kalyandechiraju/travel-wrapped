@@ -196,7 +196,8 @@ export async function renderer() {
   const [earth] = await Promise.all([createEarth(), fonts()])
   const press = makePress()
   const flags = new Map()
-  return async function prepare(plan, photos = new Map(), paper = false) {
+  return async function prepare(plan, photos = new Map(), style = 'daylight') {
+    if (style === 'night') await earth.loadNight()
     for (const cc of new Set(plan.cities.map((c) => c.cc))) {
       if (!flags.has(cc)) flags.set(cc, await flagFor(cc))
     }
@@ -208,7 +209,8 @@ export async function renderer() {
       const { cam: close, t } = shot(leg, frame)
       const cam = zoom ? pullback(plan, close, zoom) : close
       cam.day = 0
-      cam.paper = paper
+      cam.paper = style === 'paper'
+      cam.daylight = style === 'daylight'
       c.save()
       c.setTransform(c.canvas.width / 1080, 0, 0, c.canvas.width / 1080, 0, 0)
       // Cache only the final overview.
@@ -225,8 +227,8 @@ export async function renderer() {
         }
       }
       tracks(c, plan, cam, leg, t, frame, smooth(zoom))
-      curtain(c, 0, 420, '#0209188f', '#02091800')
-      curtain(c, 1270, 650, '#020a1900', '#020919ef')
+      curtain(c, 0, 320, cam.daylight ? '#04092461' : '#0209188f', '#02091800')
+      curtain(c, 1270, 650, '#020a1900', cam.daylight ? '#061831a8' : '#020919ef')
       const leave = smooth((frame - leg.end + 8) / 8)
       const fade = 1 - leave
       c.save()
@@ -241,19 +243,11 @@ export async function renderer() {
             sticker = badge(leg.to, flags.get(leg.to.cc), 'airmail', photos.get(leg.to.id))
           }
           const angle = (leg.i % 2 ? 1 : -1) * (0.08 + 0.021 * Math.cos(frame * 0.074) + leave * 0.14)
-          const size = leg.i === 0 ? 1.105 : 1.03 * smooth((age + 1) / 4)
-          press(
-            c,
-            sticker,
-            540,
-            (leg.i === 0 ? 595 : 581) - leave * 135,
-            size,
-            angle,
-            Math.min(22, age),
-          )
-          star(c, 116, 400, 39 + 7 * Math.sin(frame * 0.2))
-          star(c, 913, 286, 32)
-          star(c, 955, 330, 18, cream)
+          const size = leg.i === 0 ? 0.79 : 0.76 * smooth((age + 1) / 4)
+          press(c, sticker, 540, 477 - leave * 110, size, angle, Math.min(22, age))
+          star(c, 202, 425, 28 + 7 * Math.sin(frame * 0.2))
+          star(c, 837, 312, 23)
+          star(c, 865, 355, 12, cream)
           c.globalAlpha = fade
         }
         if (leg === plan.longest && leg.i > 0 && arrival < -24) {
