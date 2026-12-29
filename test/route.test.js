@@ -274,3 +274,20 @@ test('the camera keeps north near vertical throughout the sample and frames all 
     assert.ok(p.visible && p.x > 0 && p.x < 1080 && p.y > 0 && p.y < 1920, city.city)
   }
 })
+
+test('the closing globe fills the width without losing the sample arcs or putting the endpoints on the rim', () => {
+  const plan = route(demo)
+  const cam = pullback(plan, shot(plan.legs.at(-1), plan.recap).cam, 1)
+  const radius = cam.focal / Math.sqrt(dot(cam.eye, cam.eye) - 1)
+  assert.ok(radius > 540 && radius < 580)
+  for (const city of [plan.cities[0], plan.cities.at(-1)]) {
+    const q = cam.project(xyz(city))
+    assert.ok(Math.hypot(q.x - 540, q.y - cam.cy) < radius * 0.8)
+  }
+  for (const leg of plan.legs) {
+    for (let i = 0; i <= 100; i++) {
+      const p = cam.project(position(leg, i / 100))
+      assert.ok(p.visible && p.x > 18 && p.x < 1062 && p.y > 270 && p.y < 1350)
+    }
+  }
+})

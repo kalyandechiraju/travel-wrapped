@@ -37,7 +37,7 @@ export function story(pairs, title) {
       visited.set(city.id, city)
       countries.add(city.cc)
     }
-    const height = mode === 'plane' ? Math.min(0.145, leg.angle * 0.166) : 0.00012
+    const height = mode === 'plane' ? Math.min(0.195, leg.angle * 0.239) : 0.00012
     return {
       ...leg,
       mode,
@@ -68,11 +68,14 @@ export function story(pairs, title) {
   const flights = legs.filter((l) => l.mode === 'plane')
   const longest = flights.length >= 2 ? flights.reduce((a, b) => (b.km > a.km ? b : a)) : null
   const cities = [...visited.values()]
-  const center = cities.map(xyz).reduce(add)
+  // Give both ends of the journey equal influence even if there are many
+  // intermediate stops. A long lens keeps the endpoints off the limb.
+  const endpoints = add(xyz(legs[0].from), xyz(legs.at(-1).to))
+  const center = add(cities.map(xyz).reduce(add), mul(endpoints, cities.length * 0.22))
   const focus = Math.hypot(...center) > 0.1 ? unit(center) : legs.at(-1).point(1)
   // Increase lens length and standoff together for very wide itineraries.
   const spread = Math.min(...cities.map((c) => dot(xyz(c), focus)))
-  const standoff = 1 / Math.max(0.103, Math.min(1 / 3.42, spread - 0.02))
+  const standoff = 1 / Math.max(0.07, Math.min(1 / 10, spread - 0.02))
   return {
     standoff,
     legs,
@@ -113,17 +116,24 @@ export function shot(leg, frame) {
     mix(initial.d, arrive.d, smooth(u)) +
     drift * slide +
     (intro ? 0 : Math.min(0.57, leg.angle * 0.49) * wave)
-  const tilt = 0.827 - wave * (intro ? 0.04 : 0.166) - 0.029 * (slide + (depart ? 1 - smooth(u) : 0))
+  // At altitude look further down, keeping the aircraft clear of the
+  // horizon and enough ground in frame to recognise a passing coastline.
+  const climb = intro ? 1 - smooth(u) : wave * smooth(leg.height / 0.18)
+  const tilt =
+    0.827 -
+    wave * (intro ? 0.04 : 0.166) -
+    0.029 * (slide + (depart ? 1 - smooth(u) : 0)) -
+    climb * (intro ? 0.044 : 0.135)
   const day = mix(initial.day, arrive.day, smooth(u)) + (intro ? 0.08 : 0.245) * wave
   const lead = intro
-    ? Math.min((1 - t) * 0.6, ((1 - t) * 0.294 * d) / leg.angle)
+    ? Math.min((1 - t) * 0.6, ((1 - t) * 0.255 * d) / leg.angle)
     : Math.min((1 - t) * 0.55, (0.031 * wave) / leg.angle)
   const q = t + lead
   const bearing = Math.atan2(leg.axis[1], cross(leg.axis, leg.point(q))[1])
   const view = (cy) => chase(leg, q, d, tilt, bearing - heading, cy, day)
   let cam = view(1040 + wave * (intro ? 0 : 101))
   const { y } = cam.project(position(leg, t))
-  const floor = 1020 + 88 * smooth((1 - t) * 10) * smooth(t * 9)
+  const floor = 1020 + 88 * smooth((1 - t) * 10) * smooth(t * 9) - climb * (intro ? 104 : 262)
   if (y < floor) cam = view(cam.cy + floor - y)
   if (y > 1370) cam = view(cam.cy + 1370 - y)
   return { cam, t, wave }
@@ -159,10 +169,14 @@ export function pullback(plan, last, progress) {
   const ahead = cross(n, right)
   const forward = add(mul(n, -Math.cos(tilt)), mul(ahead, Math.sin(tilt)))
   const start = Math.hypot(...last.eye.map((x, i) => x - from[i]))
-  const distance = mix(start, plan.standoff - 1, u)
-  const focal = mix(1500, 1500 * Math.sqrt((plan.standoff ** 2 - 1) / (3.42 ** 2 - 1)), u)
+  // Couple the focal length and distance. Move out gently from city scale
+  // and lengthen the lens towards the end without changing the apparent size.
+  const scale = mix(1, (plan.standoff - 1) / 1.85, smooth((u - 0.27) / 0.73))
+  const distance = mix(start, 1.85, u) * scale
+  const focal =
+    mix(1500, (556 * Math.sqrt(plan.standoff ** 2 - 1)) / ((plan.standoff - 1) / 1.85), u) * scale
   return light(
-    camera(add(n, mul(forward, -distance)), forward, right, focal, mix(last.cy, 820, u)),
+    camera(add(n, mul(forward, -distance)), forward, right, focal, mix(last.cy, 827, u)),
     mix(last.day, 0.99, u),
   )
 }

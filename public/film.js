@@ -20,18 +20,25 @@ function displayName(city, plan) {
   const suffix = same.filter((x) => x.cc === city.cc).length > 1 ? city.admin : city.cc
   return city.city + ' ' + (suffix || city.id)
 }
-function header(c, leg, plan) {
+function header(c, leg, plan, frame) {
   const { from, to } = leg
-  const promo = plan.credit && leg.i === 0
+  const opening = plan.credit && leg.i === 0
+  const promo = opening ? 1 - smooth((frame - 30) / 7) : 0
   c.save()
   c.shadowBlur = (10 * c.canvas.width) / 1080
   c.shadowColor = ink
-  if (promo) word(c, 'Type your trips. Get this video.', 540, 129, 82, cream, 940)
+  if (promo) {
+    c.save()
+    c.globalAlpha *= promo
+    word(c, 'Type your trips. Get this video.', 540, 127, 82, cream, 940)
+    c.restore()
+  }
+  if (opening) c.globalAlpha *= smooth((frame - 37) / 7)
   word(
     c,
     displayName(from, plan).toUpperCase() + '   →   ' + displayName(to, plan).toUpperCase(),
     540,
-    promo ? 194 : 139,
+    144,
     43,
     cream,
     914,
@@ -142,14 +149,14 @@ function recap(c, plan, cam, flags, u) {
     const middle = Math.round(title.length / 2)
     const breaks = [...title.matchAll(/ /g)].map((m) => m.index)
     const split = breaks.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle))[0] || middle
-    word(c, title.slice(0, split).trim(), 540, 154, 101, cream, 930)
-    word(c, title.slice(split).trim(), 540, 258, 101, cream, 930)
-  } else word(c, title, 540, 241, 146, cream, 940)
-  if (plan.credit) word(c, productName + '  ·  FREE', 540, 335, 66, gold, 907, 'center', 'Barlow', 2)
+    word(c, title.slice(0, split).trim(), 540, 111, 89, cream, 930)
+    word(c, title.slice(split).trim(), 540, 198, 89, cream, 930)
+  } else word(c, title, 540, 165, 136, cream, 940)
+  if (plan.credit) word(c, productName + '  ·  FREE', 540, 248, 61, gold, 907, 'center', 'Barlow', 2)
   else {
-    star(c, 347, 304, 16, gold)
-    star(c, 733, 304, 16, gold)
-    box(c, 384, 301, 312, 6, 2, gold)
+    star(c, 347, 231, 16, gold)
+    star(c, 733, 231, 16, gold)
+    box(c, 384, 228, 312, 6, 2, gold)
   }
   c.restore()
   if (u > 0.94) {
@@ -160,7 +167,7 @@ function recap(c, plan, cam, flags, u) {
   }
   c.save()
   const reveal = smooth((u - 0.46) / 0.53)
-  c.translate(540, 1560 + 660 * (1 - reveal))
+  c.translate(540, 1624 + 660 * (1 - reveal))
   c.rotate(-0.035)
   c.save()
   c.beginPath()
@@ -234,7 +241,7 @@ export async function renderer() {
       c.save()
       c.globalAlpha = fade
       if (fade > 0) {
-        header(c, leg, plan)
+        header(c, leg, plan, frame)
         const arrival = frame - leg.arrival
         const age = leg.i === 0 ? frame : arrival + 24
         if (age >= 0) {

@@ -34,7 +34,7 @@ await withEditor(async (page) => {
     }
     const last = plan.legs.at(-1)
     const globe = pullback(plan, shot(last, plan.recap).cam, 1)
-    const overview = camera(globe.eye, globe.forward, globe.right, globe.focal * 1.044, 960)
+    const overview = camera(globe.eye, globe.forward, globe.right, globe.focal, 960)
     light(overview)
     daytime(overview)
     tracks(c, plan, overview, last, 1, plan.frames - 1, 1)
@@ -45,7 +45,7 @@ await withEditor(async (page) => {
     // Western Norway, including Bergen and the Sognefjord.
     daytime(region(61.37, 7.6, 0.132, 0.752, 1080))
     keep('c')
-    draw(c, 33)
+    draw(c, 44)
     keep('d')
     return result
   })
