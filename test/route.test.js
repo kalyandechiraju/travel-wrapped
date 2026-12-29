@@ -1,0 +1,105 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {cityIndex,parse,canonical,limit} from '../public/trips.js'
+import {demo,position,shot,pullback} from '../public/story.js'
+import {arc,xyz,dot} from '../public/geo.js'
+import {effects,perFrame} from '../public/sound.js'
+import {i420} from '../public/color.js'
+
+const lookup=cityIndex(JSON.parse(readFileSync('public/assets/cities.json')))
+function route(text){
+  const result=parse(text,lookup)
+  assert.deepEqual(result.errors,[])
+  return result.plan
+}
+test('demo file is the same itinerary as the example',()=>{
+  assert.equal(readFileSync('sample.txt','utf8').trim(),demo)
+  const p=route(demo)
+  assert.deepEqual(p.legs.map(l=>Math.round(l.km)),[1153,5318,5835,2430,3209,344])
+  assert.deepEqual([p.cities.length,p.countries,p.legs.length,Math.round(p.km),p.frames],[7,7,6,18290,789])
+  assert.equal(p.longest.to.city,'Dubai')
+  assert.deepEqual(p.legs.map(l=>l.arrival),[53,180,310,420,535,623])
+})
+test('the Pacific crossing takes the short arc across the date line',()=>{
+  const leg=route('Suva → Apia | boat').legs[0]
+  assert.ok(leg.km>1100&&leg.km<1200)
+  assert.ok(leg.point(.5)[2]<-.95)
+})
+test('a repeated city and a round trip do not inflate totals',()=>{
+  const p=route('Paris > Rome > Paris > Rome')
+  assert.equal(p.cities.length,2)
+  assert.equal(p.countries,2)
+  assert.equal(p.legs.length,3)
+  assert.equal(p.legs[1].back,true)
+  assert.ok(p.legs[2].travel<p.legs[0].travel)
+})
+test('explicit countries and regions resolve same-name places',()=>{
+  const p=route('Paris, FR > Paris, US-TX')
+  assert.equal(p.countries,2)
+  const q=route('Springfield, US-MA > Springfield, US-IL')
+  assert.equal(q.cities.length,2)
+  assert.equal(q.countries,1)
+  assert.deepEqual(q.cities.map(c=>c.admin),['MA','IL'])
+  assert.ok(lookup('Springfield').length>2)
+  assert.equal(lookup('Paris [4717560]')[0].cc,'US')
+})
+test('a single short hop has finite coordinates and a positive distance',()=>{
+  const p=route('Delhi > New Delhi | car')
+  assert.equal(p.legs.length,1)
+  assert.ok(p.km>3.7&&p.km<3.8)
+  assert.equal(p.longest,null)
+})
+test('polar, antipodal, very long and short routes stay on or above the sphere',()=>{
+  const antipodes=arc({lat:90,lon:0},{lat:-90,lon:0})
+  const legs=[antipodes,...route('Longyearbyen → Tromso\nLondon > Sydney\nDelhi > New Delhi').legs]
+  for(const leg of legs){
+    for(let i=0;i<=100;i++){
+      const v=leg.point(i/100)
+      assert.ok(Math.abs(1-Math.hypot(...v))<1e-8)
+      if(leg.height)assert.ok(Math.hypot(...position(leg,i/100))>=1-1e-8)
+    }
+    assert.ok(dot(leg.point(1),xyz(leg.to))>.99999999)
+  }
+})
+test('vehicle stays on screen in every sample frame and on difficult first legs',()=>{
+  for(const text of [demo,'Longyearbyen → Tromso','London > Sydney','Suva > Apia | boat','Paris > Paris, US-TX','Tokyo > Osaka | train']){
+    const p=route(text)
+    for(const l of p.legs)for(let f=l.start;f<l.arrival;f++){
+      const {cam,t}=shot(l,f)
+      const {x,y,visible}=cam.project(position(l,t))
+      assert.ok(visible&&x>110&&x<970&&y>250&&y<1420,text+' frame '+f+' at '+x+', '+y)
+    }
+    const cam=pullback(p,shot(p.legs.at(-1),p.recap).cam,1)
+    for(const city of p.cities)assert.ok(cam.project(xyz(city)).visible,city.city)
+  }
+})
+test('bullets, dates, mode synonyms, CSV, tabs and arrows parse',()=>{
+  const text='1. 2026-08-25: Seoul → Tokyo ✈️\n* Train: Tokyo to Kyoto\nFrom,To,Mode\nParis,London,train\nSF\tLos Angeles\tcar\nSuva - Apia (ferry)'
+  const r=parse(text,lookup)
+  assert.deepEqual(r.errors,[])
+  assert.deepEqual(r.plan.legs.map(l=>l.mode),['plane','train','train','car','boat'])
+  assert.equal(route(canonical(r.pairs)).km,r.plan.km)
+  assert.equal(route('Bangalore to Dubai').cities[0].city,'Bengaluru')
+})
+test('60 legs work and a 1,000-leg paste is rejected with guidance',()=>{
+  assert.equal(route('Rome > Paris\n'.repeat(limit)).legs.length,limit)
+  assert.match(parse('Rome > Paris\n'.repeat(1000),lookup).errors[0],/Split/)
+})
+test('bad input cannot silently turn into a partial film',()=>{
+  for(const s of ['','   ','# nothing','Tokyo > AtlantisXYZ','Paris','Tokyo >','Paris > Paris','Rome > Paris | rocket','London>Paris\nParis>','Rome > > Paris','train: Rome > Paris | car','Rome > Paris, ZZ']) {
+    const r=parse(s,lookup)
+    assert.ok(r.errors.length>0&&!r.plan,s)
+  }
+})
+test('studio swing I420 has the correct black, white and chroma planes',()=>{
+  assert.deepEqual([...i420(new Uint8Array(16),2,2)],[16,16,16,16,128,128])
+  assert.deepEqual([...i420(new Uint8Array(16).fill(255),2,2)],[235,235,235,235,128,128])
+})
+test('every arrival has an impact and the audio stays in range',()=>{
+  const p=route(demo)
+  const s=effects(p)
+  assert.equal(s.length,p.frames*perFrame)
+  assert.ok(s.every(v=>Math.abs(v)<1))
+  for(const l of p.legs)assert.ok(s.subarray(l.arrival*perFrame,(l.arrival+1)*perFrame).some(v=>Math.abs(v)>.3))
+})

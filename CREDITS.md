@@ -1,0 +1,29 @@
+# Sources and reuse
+
+All cartography, city lookups, fonts, flags, rendering and sound are local. No map tiles are requested. No code, footage or art from WaveSpeed, FlightWrapped or the reference video was used.
+
+## Data in this repository
+
+- [NASA Earth Observatory, Blue Marble Next Generation](https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography-bathymetry/). Reto Stöckli and the NASA Earth Observatory team. [July 2004 topography and bathymetry JPEG](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/bmng/bmng-topography-bathymetry/july/world.topo.bathy.200407.3x21600x10800.jpg). Resampled to 8192 × 4096 and shaded at render time.
+- [NASA Earth Observatory, Black Marble](https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/). [2016 global 3 km colour map](https://assets.science.nasa.gov/content/dam/science/esd/eo/images/imagerecords/144000/144898/BlackMarble_2016_3km.jpg), based on Suomi NPP VIIRS. Resampled to 8192 × 4096. The shader uses the brightness of the red channel for stylised lights.
+- Both maps use the [NASA media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/). NASA-produced map imagery is generally outside US copyright. Acknowledge NASA Earth Observatory, respect third-party rights and avoid implying endorsement. No NASA insignia or branding is included.
+- [GeoNames](https://www.geonames.org/export/) [cities15000.zip](https://download.geonames.org/export/dump/cities15000.zip), [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). The compact index is sorted by population. It retains names, ASCII variants, country and admin codes, identifiers and coordinates, omitting historical, abandoned and subdivided entries marked PPLH, PPLQ and PPLX. Rebuild with `python3 scripts/cities.py /path/to/cities15000.zip`. The source changes over time. Country display names come from the browser's Intl data with a few English overrides.
+
+Suggested credit to keep with a shared video
+
+> Maps by NASA Earth Observatory (Blue Marble and Black Marble, adapted). Places adapted from GeoNames.org, CC BY 4.0. Flags by Panayiotis Lipiridis and contributors, MIT.
+
+## Dependencies installed by npm
+
+No vendored runtime or remote CDN is required. Exact versions and package sources are in package-lock.json. Notices ship inside the installed packages. Retain them if redistributing the dependencies.
+
+| Component | Source and terms |
+| --- | --- |
+| National flags | [flag-icons](https://github.com/lipis/flag-icons), MIT, © 2013 Panayiotis Lipiridis. SVGs are drawn on the stickers and recap. |
+| Barlow and Barlow Condensed | [The Barlow Project Authors](https://github.com/jpt/barlow), © 2017, [SIL Open Font License 1.1](https://openfontlicense.org/). Unmodified WOFF2 subsets from [Fontsource](https://fontsource.org/fonts/barlow) via @fontsource/barlow and @fontsource/barlow-condensed. Generic system fonts cover editing and missing glyphs. |
+| MP4 and WebCodecs integration | [Mediabunny](https://github.com/Vanilagy/mediabunny), Mozilla Public License 2.0. |
+| AAC fallback | [@mediabunny/aac-encoder](https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder), MPL 2.0. Includes an unmodified [FFmpeg](https://github.com/FFmpeg/FFmpeg/commit/60a2818f76dcd1fee3155b1791304af104a0fc1b) WebAssembly build, LGPL 2.1 or later. The package README contains build commands and source provenance. Its licenses/ffmpeg directory contains the notices. |
+| Automation | [playwright-core](https://github.com/microsoft/playwright), Apache 2.0. Uses an existing Chrome installation. |
+| Transitive type definitions | @types/dom-webcodecs and @types/dom-mediacapture-transform from [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped), MIT. |
+
+The six landmark illustrations, flag frames, vehicle drawings, paper effects, header icon, camera and globe shaders are original code here. The sounds are generated from filtered noise, impulses and damped sine waves. There are no downloaded sounds or music. The sample route is fictional. Project licensing has not been chosen.
