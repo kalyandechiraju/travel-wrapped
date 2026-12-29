@@ -4,7 +4,9 @@ import { dot, ink, cream, word, box, smooth, clamp, tau } from './paint.js'
 import { vehicle } from './vehicle.js'
 
 function line(c, cam, leg, end, remaining, overview) {
-  const route = new Path2D()
+  const route = new Path2D(),
+    shadow = new Path2D()
+  let lastShadow = false
   const steps = Math.ceil(Math.max(24, leg.angle * 110))
   let down = false
   const start = remaining ? end : 0,
@@ -12,6 +14,14 @@ function line(c, cam, leg, end, remaining, overview) {
   for (let j = 0; j <= steps; j++) {
     const t = start + ((stop - start) * j) / steps
     const { x, y, visible } = cam.project(position(leg, t))
+    if (!remaining && leg.mode === 'plane') {
+      const surface = cam.project(leg.point(t))
+      if (surface.visible) {
+        if (lastShadow) shadow.lineTo(surface.x, surface.y)
+        else shadow.moveTo(surface.x, surface.y)
+      }
+      lastShadow = surface.visible
+    }
     if (visible) {
       if (down) route.lineTo(x, y)
       else route.moveTo(x, y)
@@ -25,18 +35,27 @@ function line(c, cam, leg, end, remaining, overview) {
     c.strokeStyle = color
     c.stroke(route)
   }
-  const size = 1 - overview * 0.52
+  const size = 1 - overview * 0.32
   if (remaining) {
-    c.setLineDash([6 * size, 21 * size])
-    stroke(7 * size, '#fff7d8bd')
+    c.setLineDash([4 * size, 16 * size])
+    stroke(4 * size, '#fff7d8bd')
   } else {
     const road = leg.mode !== 'plane'
-    stroke((road ? 29 : 26) * size, '#091426b5')
-    stroke((road ? 16 : 17) * size, road ? cream : leg.color)
+    if (!road) {
+      c.save()
+      c.lineWidth = 8 * size
+      c.strokeStyle = '#0c203d35'
+      c.shadowColor = '#11203366'
+      c.shadowBlur = (12 * size * c.canvas.width) / 1080
+      c.stroke(shadow)
+      c.restore()
+    }
+    stroke((road ? 14 : 15) * size, '#0d2344bb')
+    stroke((road ? 8 : 10) * size, leg.color)
     if (leg.mode === 'train') {
       c.setLineDash([10 * size, 16 * size])
-      stroke(6 * size, ink)
-    } else stroke(3 * size, '#fffade73')
+      stroke(3 * size, ink)
+    } else stroke(2 * size, '#fffade73')
   }
   c.restore()
 }
@@ -87,14 +106,14 @@ export function tracks(c, plan, cam, leg, t, frame, zoom) {
   if (t > 0) line(c, cam, leg, t, false, zoom)
   for (const prev of plan.legs) {
     if (prev === leg) break
-    marker(c, cam.project(prev.point(0)), 13 - zoom * 3, prev.color)
-    marker(c, cam.project(prev.point(1)), 13 - zoom * 3, prev.color)
+    marker(c, cam.project(prev.point(0)), 9 - zoom * 2, prev.color)
+    marker(c, cam.project(prev.point(1)), 9 - zoom * 2, prev.color)
   }
   const dest = cam.project(leg.point(1)),
     origin = cam.project(leg.point(0))
-  if (zoom > 0 || leg.angle > 0.026) marker(c, origin, 24 - zoom * 14, ink)
+  if (zoom > 0 || leg.angle > 0.026) marker(c, origin, 14 - zoom * 7, ink)
   if (dest.visible) {
-    const r = 13 + 27 * smooth((t - 0.48) / 0.43) - zoom * 28
+    const r = 10 + 14 * smooth((t - 0.48) / 0.43) - zoom * 16
     const pulse = clamp((frame - leg.arrival + 2) / 22)
     if (pulse > 0 && pulse < 1) {
       c.save()
@@ -119,7 +138,7 @@ export function tracks(c, plan, cam, leg, t, frame, zoom) {
     const heading = Math.atan2(b.x - a.x, a.y - b.y)
     const landing = smooth((leg.arrival - frame) / 8)
     const takeoff = leg.i === 0 ? 1 : smooth((frame - leg.start) / 7)
-    const size = (leg.i === 0 ? 171 : 149 + Math.sin(t * Math.PI) * 12) * landing * takeoff
+    const size = (leg.mode === 'plane' ? 83 : 97) * landing * takeoff
     if (size < 3) return
     if (leg.mode === 'plane') return aircraft(c, cam, leg, t, size)
     c.save()

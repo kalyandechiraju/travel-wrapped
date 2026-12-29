@@ -10,7 +10,7 @@ Dubai > Cairo
 Cairo > Paris, FR
 Paris, FR > London, GB | train`
 export const sampleTitle = 'East to West'
-export const palette = ['#ffba37', '#ff725c', '#89f8df', '#d9a1ff', '#ffe480', '#72dcff', '#ff9fbb']
+export const palette = ['#fffdf4', '#ffe277', '#ff947e', '#d2b0ff', '#ffabd0', '#8dffe2']
 export const number = (n) => Math.round(n).toLocaleString('en-US')
 export const kilometres = (km) => (km < 1 ? number(km * 1000) + ' M' : number(km) + ' KM')
 
@@ -37,7 +37,7 @@ export function story(pairs, title) {
       visited.set(city.id, city)
       countries.add(city.cc)
     }
-    const height = mode === 'plane' ? Math.min(0.17, leg.angle * 0.145) : 0.00012
+    const height = mode === 'plane' ? Math.min(0.145, leg.angle * 0.166) : 0.00012
     return {
       ...leg,
       mode,
@@ -56,26 +56,13 @@ export function story(pairs, title) {
   // even when their travel directions are opposite.
   for (const [i, leg] of legs.entries()) {
     const prev = legs[i - 1]
-    const normal = leg.point(1),
-      tangent = cross(leg.axis, normal)
-    const north = [0, 1, 0]
-    const bearing = Math.atan2(dot(north, leg.axis), dot(north, tangent))
-    const heading = [0.67, -0.18, -0.22, 0.26, -0.21, 0.09][i % 6]
-    const yaw = bearing - heading
+    const heading = [0.073, -0.036, 0.039, -0.014, 0.069, -0.025][i % 6]
     const day = [0.02, 0.38, 0.13, 0.49, 0.23, -0.022][i % 6]
-    const d = 0.236 + 0.1 * clamp(leg.angle / 0.18)
-    leg.arrive = { yaw, day, d }
+    const d = 0.133 + 0.02 * clamp(leg.angle / 0.6)
+    leg.arrive = { heading, day, d }
     if (prev && prev.to.id === leg.from.id) {
-      const { yaw, day, d } = prev.arrive
-      const forward = add(
-        mul(cross(prev.axis, leg.point(0)), Math.cos(yaw + orbit)),
-        mul(prev.axis, Math.sin(yaw + orbit)),
-      )
-      leg.depart = {
-        yaw: Math.atan2(dot(forward, leg.axis), dot(forward, cross(leg.axis, leg.point(0)))),
-        day,
-        d: d + drift,
-      }
+      const { heading, day, d } = prev.arrive
+      leg.depart = { heading: heading - orbit, day, d: d + drift }
     }
   }
   const flights = legs.filter((l) => l.mode === 'plane')
@@ -102,8 +89,8 @@ export function story(pairs, title) {
 export function position(leg, t) {
   return mul(leg.point(t), 1 + leg.height * Math.sin(t * Math.PI))
 }
-const orbit = 0.19,
-  drift = 0.023
+const orbit = 0.068,
+  drift = 0.012
 export function shot(leg, frame) {
   const u = clamp((frame - leg.start) / leg.travel)
   const intro = leg.i === 0
@@ -117,22 +104,23 @@ export function shot(leg, frame) {
   const slide = hold + tail
   const far = clamp((leg.angle - 0.19) / 0.65)
   const initial = depart || {
-    yaw: intro ? 0.46 : -0.74,
+    heading: -0.047,
     day: arrive.day,
-    d: arrive.d - 0.022 + 0.36 * far,
+    d: arrive.d + 0.078 + 0.34 * far,
   }
-  const delta = arrive.yaw - initial.yaw
-  const yaw = initial.yaw + Math.atan2(Math.sin(delta), Math.cos(delta)) * smooth(u) + orbit * slide
+  const heading = mix(initial.heading, arrive.heading, smooth(u)) - orbit * slide
   const d =
     mix(initial.d, arrive.d, smooth(u)) +
     drift * slide +
-    (intro ? 0 : Math.min(0.48, leg.angle * 0.37) * wave)
-  const tilt = 0.724 - wave * (intro ? 0.033 : 0.185) - 0.032 * (slide + (depart ? 1 - smooth(u) : 0))
+    (intro ? 0 : Math.min(0.57, leg.angle * 0.49) * wave)
+  const tilt = 0.827 - wave * (intro ? 0.04 : 0.166) - 0.029 * (slide + (depart ? 1 - smooth(u) : 0))
   const day = mix(initial.day, arrive.day, smooth(u)) + (intro ? 0.08 : 0.245) * wave
   const lead = intro
-    ? (1 - t) * Math.min(1, (leg.mode === 'plane' ? 0.183 : 0.146) / leg.angle)
-    : Math.min((1 - t) * 0.55, (0.026 * wave) / leg.angle)
-  const view = (cy) => chase(leg, t + lead, d, tilt, yaw, cy, day)
+    ? Math.min((1 - t) * 0.6, ((1 - t) * 0.294 * d) / leg.angle)
+    : Math.min((1 - t) * 0.55, (0.031 * wave) / leg.angle)
+  const q = t + lead
+  const bearing = Math.atan2(leg.axis[1], cross(leg.axis, leg.point(q))[1])
+  const view = (cy) => chase(leg, q, d, tilt, bearing - heading, cy, day)
   let cam = view(1040 + wave * (intro ? 0 : 101))
   const { y } = cam.project(position(leg, t))
   const floor = 1020 + 88 * smooth((1 - t) * 10) * smooth(t * 9)

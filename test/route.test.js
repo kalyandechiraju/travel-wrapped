@@ -258,3 +258,19 @@ test('resolving a namesake updates both sides of a connected stop', () => {
     assert.equal(plan.legs[0].to.id, plan.legs[1].from.id)
   }
 })
+
+test('the camera keeps north near vertical throughout the sample and frames all stops at the end', () => {
+  const plan = route(demo)
+  for (const leg of plan.legs) {
+    for (let f = leg.start; f < leg.end; f++) {
+      const { cam } = shot(leg, f)
+      const bearing = Math.atan2(cam.right[1], cam.up[1])
+      assert.ok(Math.abs(bearing) < (10 * Math.PI) / 180, 'north at frame ' + f)
+    }
+  }
+  const globe = pullback(plan, shot(plan.legs.at(-1), plan.recap).cam, 1)
+  for (const city of plan.cities) {
+    const p = globe.project(xyz(city))
+    assert.ok(p.visible && p.x > 0 && p.x < 1080 && p.y > 0 && p.y < 1920, city.city)
+  }
+})

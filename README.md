@@ -1,6 +1,6 @@
 # travel-wrapped
 
-![The Tokyo sticker unfolding and the route recap in the fictional East to West example](docs/preview.jpg)
+![Daylight globe with the sample route, Italy, the Norwegian fjords and an illustrated Tokyo arrival](docs/preview.jpg)
 
 **Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server. Use Node.js 20+ with npm and a recent desktop Google Chrome with WebGL 2 and H.264 WebCodecs. Tested on Linux with Node 22 and Chrome 159.
 
@@ -11,7 +11,7 @@
 
 If the port is busy, run `PORT=4174 npm start` on Linux and use the printed address. Use the loopback server. Opening the HTML as a file will not work.
 
-Choose **Cinematic** or **Cut paper**. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops get a balloon, folded glider or compass with their flag. Editing the example trips clears its default title and turns off **Intro & closing credit**. Set your own title of up to 32 characters or leave it blank for “My travels”. The credit and sound each have their own switch.
+The globe opens in **Daylight** with shaded terrain and coastal shelves. Choose **Night lights** or **Cut paper** for another look. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops get a balloon, folded glider or compass with their flag. Editing the example trips clears its default title and turns off **Intro & closing credit**. Set your own title of up to 32 characters or leave it blank for “My travels”. The credit and sound each have their own switch.
 
 Use the play button or drag the timeline. Preview can skip frames on a slow computer. The exporter renders every frame in order at 1080 × 1920 and 30 fps, using limited-range H.264 in MP4 and optional 48 kHz AAC. It can take several minutes on software graphics. Leave the tab open. You can cancel, or save the completed file again.
 
@@ -42,7 +42,7 @@ Search is offline across 31,880 GeoNames places and filtered alternate names. Na
 
 Common travel names have a few curated defaults, then exact city names take priority over alternate names, with larger places first within each group. Goa uses Panjim, Bali uses Denpasar and Santorini uses Firá. These are city-centre approximations. Other names may also need correction. The CLI prints the matches and warns about multiple choices. Unknown, malformed and coincident stops block export. Split lists longer than 60 trips. The encoded video is held in memory.
 
-The labels show city-centre distances on a sphere of radius 6,371.0088 km. Totals round once after summing. Countries count distinct GeoNames country or territory codes. Routes are illustrative great-circle paths, including cars, trains and boats. They can cross water or land. Under 200 km a marked schematic keeps the vehicle visible. The end globe shows the visible hemisphere and up to eight labels that fit without overlapping. The light direction and fine texture of city lights are illustrative. The maps are historical composites, independent of the date of travel.
+The labels show city-centre distances on a sphere of radius 6,371.0088 km. Totals round once after summing. Countries count distinct GeoNames country or territory codes. Routes are illustrative great-circle paths, including cars, trains and boats. They can cross water or land. Under 200 km a marked schematic keeps the vehicle visible. The end globe shows the visible hemisphere and up to eight labels that fit without overlapping. Daylight keeps north close to the top of the frame. The night lighting, relief colours and fine texture are illustrative. The maps are historical composites, independent of the date of travel.
 
 ## Command for people and agents
 
