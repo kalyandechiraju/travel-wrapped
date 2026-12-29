@@ -1,8 +1,49 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Travel video</title>
-<link rel="stylesheet" href="/fonts.css"><textarea id="trip" rows="9"></textarea>
-<button disabled>Export MP4</button>
-<span></span>
-<canvas width="360" height="640"></canvas>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/fonts.css">
+<link rel="stylesheet" href="/style.css">
+<title>Itinerary</title>
+<script type="importmap">{"imports":{"mediabunny":"/media.mjs"}}</script>
 <script type="module" src="/main.js"></script>
+</head>
+<body>
+<main>
+<section class="desk">
+  <header><img src="/mark.svg" alt="" width="56" height="56"><strong id="brand"></strong><span>LOCAL EDITION</span></header>
+  <div class="editor">
+    <h1>YOUR ITINERARY</h1>
+    <div class="line"><label for="title">Film title</label><small>On the end card</small></div>
+    <input type="text" maxlength="32" id="title" placeholder="My travels">
+    <div class="line"><label for="trip">Trips</label><button id="demo" type="button">Load example</button></div>
+    <textarea rows="7" id="trip" spellcheck="false" autocomplete="off" placeholder="Seoul > Tokyo&#10;Tokyo > Kyoto | train"></textarea>
+    <details id="help"><summary>How to paste a route</summary>
+      <p>Use arrows, “to”, or a comma between cities. A chain like <b>Rome → Paris → London</b> works too. Each line defaults to a flight. Add <b>| train</b>, <b>| boat</b> or <b>| car</b> for other modes.</p>
+      <p>Try <b>Paris, FR</b> or <b>Paris, US-TX</b> to narrow a match. Open the route check to change a city. Distances use city centres and paths are illustrative, including roads and rail.</p>
+    </details>
+    <div id="errors" role="alert"></div>
+    <details id="review"><summary id="summary"></summary><div id="choices"></div></details>
+    <div class="line settings"><label><input type="checkbox" id="sound" checked> Sound effects</label><small>9:16 · 1080p · 30 fps</small></div>
+    <button id="export" disabled>Export MP4</button>
+    <progress hidden id="progress"></progress>
+    <div id="status" role="status">Loading the atlas…</div>
+    <a hidden id="save" download="travels.mp4">Save MP4 again</a>
+  </div>
+  <footer>No uploads. Maps by NASA Earth Observatory. Places by GeoNames, CC BY 4.0.</footer>
+</section>
+<section class="theatre" aria-label="Film preview">
+  <div class="player">
+    <canvas id="preview" width="432" height="768" aria-label="Vertical route animation"></canvas>
+    <div class="controls">
+      <button id="play" disabled aria-label="Play preview">▶</button>
+      <input aria-label="Preview frame" id="seek" type="range" min="0" value="0" disabled>
+      <output id="time"></output>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>

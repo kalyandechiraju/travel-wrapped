@@ -6,6 +6,7 @@ try {
   page.on('pageerror',console.error)
   page.on('response',r=>{if(!r.ok())console.log(r.status(),r.url())})
   await page.goto('http://127.0.0.1:'+(process.env.PORT||4173))
+  await page.waitForSelector('#export:enabled')
   const frames=await page.evaluate(async()=>{
     const {plan,draw}=await (await import('/main.js')).getFilm()
     const canvas=document.createElement('canvas')

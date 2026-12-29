@@ -1,38 +1,177 @@
-import {renderer} from './film.js'
-import {story,sampleTitle,demo} from './story.js'
-import {movie} from './export.js'
-const rows=await (await fetch('/assets/cities.json')).json()
-const input=document.querySelector('#trip')
-input.value=demo
-const button=document.querySelector('button')
-const status=document.querySelector('span')
-const ctx=document.querySelector('canvas').getContext('2d')
-const prepare=await renderer()
-function find(name){
-  const [city,cc,,lat,lon,id]=rows.find(r=>r[0]===name.trim().split(',')[0])||[]
-  if(!city)throw Error('Unknown city '+name)
-  return {city,cc,lat,lon,id}
+import { renderer } from './film.js'
+import { demo, sampleTitle, kilometres } from './story.js'
+import { movie, fps } from './export.js'
+import { cityIndex, parse, canonical, key } from './trips.js'
+import { effects, sampleRate } from './sound.js'
+
+const workingTitle='Travel video maker'
+const $=id=>document.getElementById(id)
+const trip=$('trip'),title=$('title'),status=$('status'),button=$('export'),play=$('play'),seek=$('seek')
+const preview=$('preview').getContext('2d',{alpha:false})
+const clock=f=>Math.floor(f/fps/60)+':'+String(Math.floor(f/fps)%60).padStart(2,'0')
+$('brand').textContent=document.title=workingTitle
+let prepare,find,current,playing,source,audio,job,timer,generation=0
+
+function reset() {
+  title.value=sampleTitle
+  trip.value=demo
 }
-export async function getFilm() {
-  const plan=story(input.value.split('\n').map(s=>{
-    const [trip,mode]=s.split('|')
-    const [from,to]=trip.split('>').map(find)
-    return {from,to,mode:mode?.trim()||'plane'}
-  }),sampleTitle)
-  return {draw:await prepare(plan),plan}
+function stop() {
+  if(playing)cancelAnimationFrame(playing)
+  if(source)source.stop()
+  playing=source=null
+  play.textContent='▶';play.setAttribute('aria-label','Play preview')
 }
-const {draw}=await getFilm()
-draw(ctx,0)
-button.disabled=false
-button.onclick=async()=>{
-  button.disabled=input.disabled=true
+function updateTime(frame) {
+  seek.value=frame
+  $('time').textContent=clock(frame)+' / '+clock(current.plan.frames)
+}
+function show(frame) {
+  current.draw(preview,frame)
+  updateTime(frame)
+}
+function soundtrack() {
+  return current.audio??=effects(current.plan)
+}
+play.onclick=async()=>{
+  if(playing)return stop()
+  const film=current
+  const start=+seek.value>=film.plan.frames-1?0:+seek.value
+  if($('sound').checked) {
+    audio??=new AudioContext()
+    await audio.resume()
+    if(film!==current||job||playing)return
+    const data=soundtrack(),buffer=audio.createBuffer(1,data.length,sampleRate)
+    buffer.copyToChannel(data,0)
+    source=audio.createBufferSource()
+    source.buffer=buffer;source.connect(audio.destination);source.start(0,start/fps)
+  }
+  play.textContent='Ⅱ';play.setAttribute('aria-label','Pause preview')
+  const then=performance.now()
+  function step(now) {
+    const f=start+Math.floor((now-then)*fps/1000)
+    if(f>=film.plan.frames-1) {show(film.plan.frames-1);return stop()}
+    if(f!==+seek.value)show(f)
+    playing=requestAnimationFrame(step)
+  }
+  playing=requestAnimationFrame(step)
+}
+seek.oninput=()=>{stop();show(+seek.value)}
+function setReady(ok) {
+  play.disabled=seek.disabled=button.disabled=!ok
+}
+function clearDownload() {
+  if($('save').hasAttribute('href'))URL.revokeObjectURL($('save').href)
+  $('save').removeAttribute('href');$('save').hidden=true
+}
+function review(pairs,plan) {
+  const choices=$('choices')
+  choices.replaceChildren()
+  let ambiguous=0
+  pairs.forEach((pair,i)=>{
+    const row=document.createElement('article')
+    for(const [j,side] of ['from','to'].entries()) {
+      if(j)row.append('→')
+      const options=pair.options[j]
+      if(options.length===1){
+        const label=document.createElement('span')
+        label.textContent=key(pair[side]);row.append(label)
+      }else{
+        ambiguous++
+        const select=document.createElement('select')
+        select.setAttribute('aria-label','Leg '+(i+1)+' '+side)
+        options.forEach((city,k)=>select.add(new Option(key(city)+' · '+city.id,k)))
+        select.onchange=()=>{
+          pair[side]=options[select.value]
+          trip.value=canonical(pairs);refresh()
+        }
+        row.append(select)
+      }
+    }
+    const note=document.createElement('small')
+    note.textContent=(i+1)+' · '+pair.mode+' · '+kilometres(plan.legs[i].km)
+    row.append(note);choices.append(row)
+  })
+  $('summary').textContent='Check route · '+pairs.length+(pairs.length===1?' leg':' legs')+' · '+kilometres(plan.km)+(ambiguous?' · Check names':'')
+  $('review').hidden=false
+  if(ambiguous)$('review').open=true
+}
+function fail(message) {
+  $('errors').textContent=message
+  preview.clearRect(0,0,432,768)
+  $('time').textContent='';status.textContent=''
+  setReady(false)
+}
+async function refresh() {
+  if(job)return
+  stop();clearDownload()
+  const id=++generation
+  current=null;setReady(false)
+  $('review').hidden=true
+  $('errors').textContent=''
+  status.textContent='Checking places…'
   try {
-    const {plan,draw}=await getFilm()
-    const link=document.createElement('a')
-    link.download='travel.mp4'
-    link.href=await movie(plan.frames,draw,i=>status.textContent=i+'/'+plan.frames)
-    link.click()
-    status.textContent='Done'
-  }catch(e){console.error(e);status.textContent=e.message}
-  finally{input.disabled=button.disabled=false}
+    const {plan,errors,pairs}=parse(trip.value,find,title.value)
+    if(errors.length)return fail(errors.join('\n'))
+    review(pairs,plan)
+    const draw=await prepare(plan)
+    if(id!==generation)return
+    current={plan,draw}
+    seek.max=plan.frames-1
+    show(0)
+    setReady(true)
+    status.textContent='Preview ready · '+(plan.frames/fps).toFixed(1)+' seconds'
+  }catch(e){if(id===generation)fail(e.message)}
 }
+export async function getFilm(){
+  if(!current)throw Error($('errors').textContent||'Preview not ready')
+  return current
+}
+function edited(){
+  stop();clearDownload();setReady(false)
+  generation++
+  clearTimeout(timer);timer=setTimeout(refresh,170)
+}
+function lock(busy){
+  for(const item of document.querySelectorAll('input, select, textarea, #demo, #play'))item.disabled=busy
+  button.textContent=busy?'Cancel export':'Export MP4'
+  $('progress').hidden=!busy
+}
+button.onclick=async()=>{
+  if(job)return job.abort()
+  if(!current)return
+  stop();clearDownload();clearTimeout(timer)
+  const {plan,draw}=current
+  job=new AbortController()
+  lock(true)
+  $('progress').value=0
+  status.textContent='Starting the encoder…'
+  function progress(frame,canvas) {
+    $('progress').value=frame/plan.frames
+    status.textContent='Rendering frame '+frame+' of '+plan.frames+'…'
+    preview.drawImage(canvas,0,0,432,768)
+    updateTime(frame-1)
+  }
+  try {
+    const url=await movie(plan.frames,draw,progress,job.signal,$('sound').checked?soundtrack():null)
+    $('save').href=url
+    $('save').hidden=false
+    $('save').click()
+    status.textContent='MP4 ready · '+plan.frames+' frames'
+    show(plan.frames-1)
+  } catch(e) {
+    if(e.name==='AbortError')status.textContent='Export cancelled.'
+    else {status.textContent='Export failed. '+e.message;console.error(e)}
+  } finally {
+    job=null;lock(false)
+  }
+}
+reset()
+try {
+  const [rows,render]=await Promise.all([fetch('/assets/cities.json').then(r=>r.json()),renderer()])
+  find=cityIndex(rows);prepare=render
+  trip.oninput=title.oninput=edited
+  $('sound').onchange=()=>{stop();clearDownload()}
+  $('demo').onclick=()=>{reset();$('review').open=false;refresh()}
+  await refresh()
+} catch(e) {fail('Could not load the atlas. '+e.message)}
