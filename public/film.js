@@ -25,6 +25,8 @@ function header(c, leg, plan, frame) {
   const opening = plan.credit && leg.i === 0
   const promo = opening ? 1 - smooth((frame - 30) / 7) : 0
   c.save()
+  // Clear the header before the sticker slides up through this space.
+  c.globalAlpha *= 1 - smooth((frame - leg.end + 13) / 5)
   c.shadowBlur = (10 * c.canvas.width) / 1080
   c.shadowColor = ink
   if (promo) {
@@ -47,6 +49,9 @@ function header(c, leg, plan, frame) {
     5,
   )
   if (leg.i > 0) {
+    // Only show the trip counter in flight. The city gets the full space
+    // underneath the route once the paper starts opening.
+    c.globalAlpha *= 1 - smooth((frame - leg.arrival + 24) / 9)
     const n = plan.legs.length
     word(c, pad(leg.i + 1) + '   /   ' + pad(n), 540, 212, 36, leg.color, 550, 'center', 'Barlow', 5)
   }
