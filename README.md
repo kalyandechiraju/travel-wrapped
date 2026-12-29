@@ -1,6 +1,6 @@
-# Travel video maker
+# travel-wrapped
 
-Turn a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server. Use Node.js 20+ with npm and a recent desktop Google Chrome with WebGL 2 and H.264 WebCodecs. Tested on Linux with Node 22 and Chrome 159.
+**Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server. Use Node.js 20+ with npm and a recent desktop Google Chrome with WebGL 2 and H.264 WebCodecs. Tested on Linux with Node 22 and Chrome 159.
 
 ## Open it
 
@@ -49,9 +49,9 @@ There is no trip upload, tracking or user account. Only local assets are request
 - `npm test` runs the parser, geometry, timing, colour and sound tests.
 - `python3 scripts/independent.py /path/to/cities15000.zip` independently checks the six example distances against the original GeoNames archive.
 - `python3 scripts/check_video.py output/sample.mp4` checks the supplied sample with FFmpeg and ffprobe. It expects the original itinerary, frame count and sound.
-- The neutral working title is the single `workingTitle` value in public/main.js. The clip title is editable.
+- The product name is the single `productName` value in public/main.js. The clip title is editable.
 - public/story.js controls timing. public/film.js composes projected routes and souvenirs over public/earth.js. public/export.js writes explicit timestamps. The editor and CLI use the same pipeline.
 
-This is a local draft. No project licence, public repository or hosting has been approved.
+The project licence has not been chosen yet. This repository is local.
 
 To rerun the browser checks against the running server on Linux, use `TEST_PORT=4173 node scripts/smoke.js`. To include a silent test export with a sticker photo, pass two file paths after the script name, first a new MP4 destination and then a local JPEG path.

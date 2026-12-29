@@ -5,7 +5,7 @@ import { movie, fps } from './export.js'
 import { cityIndex, parse, exact, canonical, key } from './trips.js'
 import { effects, sampleRate } from './sound.js'
 
-const workingTitle = 'Travel video maker'
+const productName = 'Travel Wrapped'
 const $ = (id) => document.getElementById(id)
 const trip = $('trip'),
   title = $('title'),
@@ -15,7 +15,7 @@ const trip = $('trip'),
   seek = $('seek')
 const preview = $('preview').getContext('2d', { alpha: false })
 const clock = (f) => Math.floor(f / fps / 60) + ':' + String(Math.floor(f / fps) % 60).padStart(2, '0')
-$('brand').textContent = document.title = workingTitle
+$('brand').textContent = document.title = productName
 let prepare,
   find,
   current,
