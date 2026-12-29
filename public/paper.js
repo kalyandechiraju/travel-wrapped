@@ -1,6 +1,6 @@
 // Layered print stock. Shade the chart at three offsets to give coastlines a
 // raised cream edge and a dark cut-paper shadow. The pattern travels with Earth.
-export const paperShader=`
+export const paperShader = `
 float seaMask(vec3 rgb) {
   return smoothstep(.012,.044,rgb.b-rgb.r-max(0.,rgb.g-rgb.b))*(1.-smoothstep(.46,.64,rgb.r));
 }

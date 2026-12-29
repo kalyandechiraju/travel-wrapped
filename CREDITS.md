@@ -24,6 +24,7 @@ No vendored runtime or remote CDN is required. Exact versions and package source
 | MP4 and WebCodecs integration | [Mediabunny](https://github.com/Vanilagy/mediabunny), Mozilla Public License 2.0. |
 | AAC fallback | [@mediabunny/aac-encoder](https://github.com/Vanilagy/mediabunny/tree/main/packages/aac-encoder), MPL 2.0. Includes an unmodified [FFmpeg](https://github.com/FFmpeg/FFmpeg/commit/60a2818f76dcd1fee3155b1791304af104a0fc1b) WebAssembly build, LGPL 2.1 or later. The package README contains build commands and source provenance. Its licenses/ffmpeg directory contains the notices. |
 | Automation | [playwright-core](https://github.com/microsoft/playwright), Apache 2.0. Uses an existing Chrome installation. |
+| Formatting | [Prettier](https://github.com/prettier/prettier), MIT. Development only. |
 | Transitive type definitions | @types/dom-webcodecs and @types/dom-mediacapture-transform from [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped), MIT. |
 
 The six landmark illustrations, flag frames, vehicle drawings, paper effects, header icon, camera and globe shaders are original code here. The sounds are generated from filtered noise, impulses and damped sine waves. There are no downloaded sounds or music. The sample route is fictional. Project licensing has not been chosen.

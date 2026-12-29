@@ -1,96 +1,121 @@
-import {position} from './story.js'
-import {dot,ink,cream,word,box,smooth,clamp,tau} from './paint.js'
-import {vehicle} from './vehicle.js'
+import { position } from './story.js'
+import { dot, ink, cream, word, box, smooth, clamp, tau } from './paint.js'
+import { vehicle } from './vehicle.js'
 
-function line(c,cam,leg,end,remaining,overview) {
-  const route=new Path2D()
-  const steps=Math.ceil(Math.max(24,leg.angle*110))
-  let down=false
-  const start=remaining?end:0,stop=remaining?1:end
-  for(let j=0;j<=steps;j++) {
-    const t=start+(stop-start)*j/steps
-    const {x,y,visible}=cam.project(position(leg,t))
-    if(visible) {
-      if(down)route.lineTo(x,y)
-      else route.moveTo(x,y)
+function line(c, cam, leg, end, remaining, overview) {
+  const route = new Path2D()
+  const steps = Math.ceil(Math.max(24, leg.angle * 110))
+  let down = false
+  const start = remaining ? end : 0,
+    stop = remaining ? 1 : end
+  for (let j = 0; j <= steps; j++) {
+    const t = start + ((stop - start) * j) / steps
+    const { x, y, visible } = cam.project(position(leg, t))
+    if (visible) {
+      if (down) route.lineTo(x, y)
+      else route.moveTo(x, y)
     }
-    down=visible
+    down = visible
   }
   c.save()
-  c.lineJoin=c.lineCap='round'
-  function stroke(width,color) {
-    c.lineWidth=width;c.strokeStyle=color;c.stroke(route)
+  c.lineJoin = c.lineCap = 'round'
+  function stroke(width, color) {
+    c.lineWidth = width
+    c.strokeStyle = color
+    c.stroke(route)
   }
-  const size=1-overview*.52
-  if(remaining) {
-    c.setLineDash([6*size,21*size]);stroke(7*size,'#fff7d8bd')
+  const size = 1 - overview * 0.52
+  if (remaining) {
+    c.setLineDash([6 * size, 21 * size])
+    stroke(7 * size, '#fff7d8bd')
   } else {
-    const road=leg.mode!=='plane'
-    stroke((road?29:26)*size,'#091426b5')
-    stroke((road?16:17)*size,road?cream:leg.color)
-    if(leg.mode==='train') {c.setLineDash([10*size,16*size]);stroke(6*size,ink)}
-    else stroke(3*size,'#fffade73')
+    const road = leg.mode !== 'plane'
+    stroke((road ? 29 : 26) * size, '#091426b5')
+    stroke((road ? 16 : 17) * size, road ? cream : leg.color)
+    if (leg.mode === 'train') {
+      c.setLineDash([10 * size, 16 * size])
+      stroke(6 * size, ink)
+    } else stroke(3 * size, '#fffade73')
   }
   c.restore()
 }
-export function marker(c,p,r,color) {
-  if(!p.visible)return
-  dot(c,p.x,p.y,r+4,'#05162f83');dot(c,p.x,p.y,r,cream)
-  dot(c,p.x,p.y,r*.7,color);dot(c,p.x,p.y,r*.32,cream)
+export function marker(c, p, r, color) {
+  if (!p.visible) return
+  dot(c, p.x, p.y, r + 4, '#05162f83')
+  dot(c, p.x, p.y, r, cream)
+  dot(c, p.x, p.y, r * 0.7, color)
+  dot(c, p.x, p.y, r * 0.32, cream)
 }
 // Tiny city pairs would occupy only a few pixels at globe scale.
-function inset(c,leg,t,zoom){
+function inset(c, leg, t, zoom) {
   c.save()
-  c.globalAlpha=1-smooth(zoom*7)
-  const point=u=>({x:217+646*u,y:1268-205*u,visible:true})
-  const p=point(t)
-  c.lineCap='round'
-  for(const [end,width,color] of [[1,24,ink],[1,9,cream],[t,15,leg.color]]){
-    c.beginPath();c.moveTo(point(0).x,point(0).y);c.lineTo(point(end).x,point(end).y)
-    c.lineWidth=width;c.strokeStyle=color;c.stroke()
+  c.globalAlpha = 1 - smooth(zoom * 7)
+  const point = (u) => ({ x: 217 + 646 * u, y: 1268 - 205 * u, visible: true })
+  const p = point(t)
+  c.lineCap = 'round'
+  for (const [end, width, color] of [
+    [1, 24, ink],
+    [1, 9, cream],
+    [t, 15, leg.color],
+  ]) {
+    c.beginPath()
+    c.moveTo(point(0).x, point(0).y)
+    c.lineTo(point(end).x, point(end).y)
+    c.lineWidth = width
+    c.strokeStyle = color
+    c.stroke()
   }
-  marker(c,point(0),31,ink);marker(c,point(1),41,'#e74723')
-  box(c,324,1375,432,64,30,'#061931db')
-  word(c,'NOT TO SCALE',540,1421,38,cream,630,'center','Barlow',5)
-  c.globalAlpha*=smooth((1-t)/.12)
-  vehicle(c,leg.mode,p.x,p.y,Math.atan2(646,205),200)
+  marker(c, point(0), 31, ink)
+  marker(c, point(1), 41, '#e74723')
+  box(c, 324, 1375, 432, 64, 30, '#061931db')
+  word(c, 'NOT TO SCALE', 540, 1421, 38, cream, 630, 'center', 'Barlow', 5)
+  c.globalAlpha *= smooth((1 - t) / 0.12)
+  vehicle(c, leg.mode, p.x, p.y, Math.atan2(646, 205), 200)
   c.restore()
 }
-export function tracks(c,plan,cam,leg,t,frame,zoom) {
-  for(const prev of plan.legs) {
-    if(prev===leg)break
-    line(c,cam,prev,1,false,zoom)
+export function tracks(c, plan, cam, leg, t, frame, zoom) {
+  for (const prev of plan.legs) {
+    if (prev === leg) break
+    line(c, cam, prev, 1, false, zoom)
   }
-  if(leg.km<200&&zoom<.15) {
-    inset(c,leg,t,zoom)
-    if(zoom===0)return
+  if (leg.km < 200 && zoom < 0.15) {
+    inset(c, leg, t, zoom)
+    if (zoom === 0) return
   }
-  if(t<1)line(c,cam,leg,t,true,zoom)
-  if(t>0)line(c,cam,leg,t,false,zoom)
-  for(const prev of plan.legs) {
-    if(prev===leg)break
-    marker(c,cam.project(prev.point(0)),13-zoom*3,prev.color)
-    marker(c,cam.project(prev.point(1)),13-zoom*3,prev.color)
+  if (t < 1) line(c, cam, leg, t, true, zoom)
+  if (t > 0) line(c, cam, leg, t, false, zoom)
+  for (const prev of plan.legs) {
+    if (prev === leg) break
+    marker(c, cam.project(prev.point(0)), 13 - zoom * 3, prev.color)
+    marker(c, cam.project(prev.point(1)), 13 - zoom * 3, prev.color)
   }
-  const dest=cam.project(leg.point(1)),origin=cam.project(leg.point(0))
-  if(zoom>0||leg.angle>.026)marker(c,origin,24-zoom*14,ink)
-  if(dest.visible) {
-    const r=13+27*smooth((t-.48)/.43)-zoom*28
-    const pulse=clamp((frame-leg.arrival+2)/22)
-    if(pulse>0&&pulse<1) {
-      c.save();c.globalAlpha=1-pulse;c.lineWidth=7;c.strokeStyle=cream
-      c.beginPath();c.arc(dest.x,dest.y,r+pulse*120,0,tau);c.stroke();c.restore()
+  const dest = cam.project(leg.point(1)),
+    origin = cam.project(leg.point(0))
+  if (zoom > 0 || leg.angle > 0.026) marker(c, origin, 24 - zoom * 14, ink)
+  if (dest.visible) {
+    const r = 13 + 27 * smooth((t - 0.48) / 0.43) - zoom * 28
+    const pulse = clamp((frame - leg.arrival + 2) / 22)
+    if (pulse > 0 && pulse < 1) {
+      c.save()
+      c.globalAlpha = 1 - pulse
+      c.lineWidth = 7
+      c.strokeStyle = cream
+      c.beginPath()
+      c.arc(dest.x, dest.y, r + pulse * 120, 0, tau)
+      c.stroke()
+      c.restore()
     }
-    marker(c,dest,r,'#f04a2b')
+    marker(c, dest, r, '#f04a2b')
   }
-  if(t<1) {
-    const p=cam.project(position(leg,t))
-    const a=cam.project(position(leg,t-.00003)),b=cam.project(position(leg,t+.00003))
-    const heading=Math.atan2(b.x-a.x,a.y-b.y)
-    const size=leg.i===0?240:200+Math.sin(t*Math.PI)*32
+  if (t < 1) {
+    const p = cam.project(position(leg, t))
+    const a = cam.project(position(leg, t - 0.00003)),
+      b = cam.project(position(leg, t + 0.00003))
+    const heading = Math.atan2(b.x - a.x, a.y - b.y)
+    const size = leg.i === 0 ? 240 : 200 + Math.sin(t * Math.PI) * 32
     c.save()
-    c.globalAlpha=smooth((1-t)/.11)
-    vehicle(c,leg.mode,p.x,p.y,heading,size,Math.sin(t*tau))
+    c.globalAlpha = smooth((1 - t) / 0.11)
+    vehicle(c, leg.mode, p.x, p.y, heading, size, Math.sin(t * tau))
     c.restore()
   }
 }

@@ -53,3 +53,5 @@ There is no trip upload, tracking or user account. Only local assets are request
 - public/story.js controls timing. public/film.js composes projected routes and souvenirs over public/earth.js. public/export.js writes explicit timestamps. The editor and CLI use the same pipeline.
 
 This is a local draft. No project licence, public repository or hosting has been approved.
+
+To rerun the browser checks against the running server on Linux, use `TEST_PORT=4173 node scripts/smoke.js`. To include a silent test export with a sticker photo, pass two file paths after the script name, first a new MP4 destination and then a local JPEG path.
