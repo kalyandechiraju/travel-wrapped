@@ -234,3 +234,18 @@ test('offline traveler names prefer expected cities and preserve explicit overri
   assert.equal(lookup('St. Petersburg, US-FL')[0].id, 4171563)
   assert.equal(lookup('Queenstown, ZA')[0].id, 963516)
 })
+
+test('city-state names and abbreviations still work in unquoted CSV', () => {
+  assert.deepEqual(
+    route('Tokyo,Singapore').cities.map((c) => c.cc),
+    ['JP', 'SG'],
+  )
+  assert.deepEqual(
+    route('from,to,mode\nSF,LA,car').cities.map((c) => c.city),
+    ['San Francisco', 'Los Angeles'],
+  )
+  assert.deepEqual(
+    route('Paris, 🇫🇷\nRome, 🇮🇹').cities.map((c) => c.cc),
+    ['FR', 'IT'],
+  )
+})

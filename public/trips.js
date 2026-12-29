@@ -1,3 +1,4 @@
+import { exact } from './places.js'
 import { story } from './story.js'
 
 const modes = {
@@ -14,7 +15,6 @@ const modes = {
   ship: 'boat',
   ferry: 'boat',
 }
-import { exact } from './places.js'
 export { cityIndex, key, exact } from './places.js'
 const modePattern = Object.keys(modes).join('|')
 const prefix = new RegExp('^(' + modePattern + ')(?:\\s*[:|,]\\s*|\\s+)', 'i')
@@ -46,7 +46,7 @@ function fields(line) {
 }
 const header =
   /^(?:(?:date|day)[,\t;]\s*)?(?:from|origin|departure)\s*[,\t;]\s*(?:to|destination|arrival)(?:\s*[,\t;]\s*(?:mode|transport|type))?$|^(?:cities|city|stops?|places?)$/i
-function readLine(line, find) {
+function readLine(line, find, csv) {
   let mode
   function use(m) {
     const selected = modes[m.toLowerCase()]
@@ -78,7 +78,7 @@ function readLine(line, find) {
   if (places.length === 1) {
     const parts = fields(route)
     if (parts.length > 2 && Object.hasOwn(modes, parts.at(-1).toLowerCase())) use(parts.pop())
-    if (parts.length === 2 && !route.includes('"') && find.isQualifier?.(parts[1])) {
+    if (!csv && !route.includes('"') && parts.length === 2 && find.isQualifier?.(parts[1])) {
       places = [parts.join(', ')]
     } else places = parts
   } else places = places.map((s) => (s.includes('"') ? fields(s).join(', ') : s))
@@ -97,12 +97,17 @@ export function parse(text, find, title = 'My travels') {
   if (text.length > 30000) return { errors: ['Use up to 30,000 characters.'] }
   if (title.length > 32) return { errors: ['Keep the film title to 32 characters or fewer.'] }
   const tooMany = () => ({ errors: ['Split this trip into videos of up to ' + limit + ' legs.'] })
-  let count = 0
+  let count = 0,
+    csv = false
   for (const [i, raw] of text.split(/\r?\n/).entries()) {
     const line = clean(raw)
-    if (!line || line.startsWith('#') || header.test(line.replaceAll('"', ''))) continue
+    if (!line || line.startsWith('#')) continue
+    if (header.test(line.replaceAll('"', ''))) {
+      csv = line.includes(',')
+      continue
+    }
     try {
-      const row = readLine(line, find)
+      const row = readLine(line, find, csv)
       lines.push({ ...row, number: i + 1 })
       count += row.places.length - 1
       if (count > limit || lines.length > limit + 1) return tooMany()

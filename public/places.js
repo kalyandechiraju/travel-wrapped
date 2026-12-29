@@ -139,6 +139,13 @@ export function cityIndex(rows) {
     return matches
   }
   // Distinguish “Paris, France” from an unquoted two-column CSV journey.
-  find.isQualifier = (s) => regions.has(normalize(s)) || /^[a-z]{2}(?:-\w+)?$/i.test(s.trim())
+  find.isQualifier = (s) => {
+    const k = normalize(s)
+    // Singapore is both a country and a common destination in CSV. An arrow
+    // unambiguously delimits a qualified city on either side.
+    if (['singapore', 'monaco', 'luxembourg', 'vatican city', 'hong kong', 'sf', 'la'].includes(k))
+      return false
+    return regions.has(k) || /^[a-z]{2}(?:-\w+)?$/i.test(k) || /^\p{Regional_Indicator}{2}$/u.test(k)
+  }
   return find
 }
