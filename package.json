@@ -1,0 +1,21 @@
+{
+  "name": "travel-video-maker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "6.0.1",
+    "@fontsource/barlow-condensed": "6.0.1",
+    "flag-icons": "7.10.0",
+    "mediabunny": "1.66.8"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
