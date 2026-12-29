@@ -11,11 +11,17 @@ function curtain(c,y,h,from,to) {
   shade.addColorStop(0,from);shade.addColorStop(1,to)
   box(c,0,y,1080,h,0,shade)
 }
+function displayName(city,plan) {
+  const same=plan.cities.filter(other=>other.city===city.city)
+  if(same.length<2)return city.city
+  const suffix=same.filter(x=>x.cc===city.cc).length>1?city.admin:city.cc
+  return city.city+' '+(suffix||city.id)
+}
 function header(c,leg,plan) {
   const {from,to}=leg
   c.save()
   c.shadowBlur=10*c.canvas.width/1080;c.shadowColor=ink
-  word(c,from.city.toUpperCase()+'   →   '+to.city.toUpperCase(),540,139,43,cream,914,'center','Barlow',5)
+  word(c,displayName(from,plan).toUpperCase()+'   →   '+displayName(to,plan).toUpperCase(),540,139,43,cream,914,'center','Barlow',5)
   if(leg.i>0) {
     const n=plan.legs.length
     word(c,pad(leg.i+1)+'   /   '+pad(n),540,212,36,leg.color,550,'center','Barlow',5)
@@ -45,7 +51,8 @@ function labels(c,plan,cam,flags) {
     const {x,y,visible}=cam.project(xyz(city))
     if(!visible)continue
     c.font='700 34px Barlow'
-    const w=90+Math.min(200,c.measureText(city.city).width)
+    const name=displayName(city,plan)
+    const w=90+Math.min(200,c.measureText(name).width)
     const left=Math.max(37,Math.min(1043-w,x-w/2))
     for(const top of [y-88,y+23]) {
       if(top<338||top>1216)continue
@@ -54,7 +61,7 @@ function labels(c,plan,cam,flags) {
       const flag=flags.get(city.cc)
       box(c,left,top,w,61,17,'#051329ea')
       if(flag)c.drawImage(flag,left+15,top+14,44,33)
-      word(c,city.city,left+71,top+42,34,cream,200,'left','Barlow')
+      word(c,name,left+71,top+42,34,cream,200,'left','Barlow')
       used.push({left,top,w})
       break
     }
@@ -64,7 +71,14 @@ function labels(c,plan,cam,flags) {
 
 function recap(c,plan,cam,flags,u) {
   c.save();c.globalAlpha=smooth((u-.48)*3)
-  word(c,plan.title.toUpperCase(),540,241,146,cream,940)
+  const title=plan.title.toUpperCase()
+  if(title.length>17) {
+    const middle=Math.round(title.length/2)
+    const breaks=[...title.matchAll(/ /g)].map(m=>m.index)
+    const split=breaks.sort((a,b)=>Math.abs(a-middle)-Math.abs(b-middle))[0]||middle
+    word(c,title.slice(0,split).trim(),540,154,101,cream,930)
+    word(c,title.slice(split).trim(),540,258,101,cream,930)
+  }else word(c,title,540,241,146,cream,940)
   star(c,347,304,16,gold);star(c,733,304,16,gold)
   box(c,384,301,312,6,2,gold)
   c.restore()
@@ -100,7 +114,7 @@ export async function renderer() {
       if(!flags.has(cc))flags.set(cc,await flagFor(cc))
     }
     // Retain only the current full-resolution sticker, even on a long itinerary.
-    let last,sticker
+    let last,sticker,held,heldKey
     return function draw(c,frame) {
       const leg=plan.legs.find(l=>l.end>frame)||plan.legs.at(-1)
       const zoom=clamp((frame-plan.recap)/63)
@@ -109,7 +123,18 @@ export async function renderer() {
       cam.day=0
       c.save()
       c.setTransform(c.canvas.width/1080,0,0,c.canvas.width/1080,0,0)
-      earth(c,cam)
+      // Cache the stationary globe while the sticker settles and on the final hold.
+      const key=t===1&&(zoom===0||zoom===1)?[leg.i,zoom,c.canvas.width].join('/'):null
+      if(key&&key===heldKey)c.drawImage(held,0,0,1080,1920)
+      else {
+        earth(c,cam)
+        if(key){
+          held??=document.createElement('canvas')
+          held.width=c.canvas.width;held.height=c.canvas.height
+          held.getContext('2d').drawImage(c.canvas,0,0)
+          heldKey=key
+        }
+      }
       tracks(c,plan,cam,leg,t,frame,smooth(zoom))
       curtain(c,0,420,'#0209188f','#02091800')
       curtain(c,1270,650,'#020a1900','#020919ef')

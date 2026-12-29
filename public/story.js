@@ -41,7 +41,10 @@ export function story(pairs,title) {
   const cities=[...visited.values()]
   const center=cities.map(xyz).reduce(add)
   const focus=Math.hypot(...center)>.1 ? unit(center) : legs.at(-1).point(1)
-  return {legs,cities,km,title,countries:countries.size,longest,focus,recap:time,frames:time+135}
+  // Increase lens length and standoff together for very wide itineraries.
+  const spread=Math.min(...cities.map(c=>dot(xyz(c),focus)))
+  const standoff=1/Math.max(.103,Math.min(1/3.42,spread-.02))
+  return {standoff,legs,cities,km,title,countries:countries.size,longest,focus,recap:time,frames:time+135}
 }
 export function position(leg,t) {
   return mul(leg.point(t),1+leg.height*Math.sin(t*Math.PI))
@@ -60,8 +63,13 @@ export function shot(leg,frame) {
   const side=[1,-1,1,-1,1,1][leg.i%6]
   const yaw=side*(intro?.48+.14*u:.55+wave*(leg.i%2?.48:.24))
   const day=[.019,.38,.11,.49,.23,-.035][leg.i%6]
-  const lead=intro?(1-t)*Math.min(1,.183/leg.angle):Math.min((1-t)*.55, .026*wave/leg.angle)
-  const cam=chase(leg,t+lead,d,tilt,yaw,intro?981+far*246*(1-u):1000+wave*77,day+.25*wave)
+  const lead=intro?(1-t)*Math.min(1,(leg.mode==='plane'?.183:.146)/leg.angle):Math.min((1-t)*.55, .026*wave/leg.angle)
+  const view=cy=>chase(leg,t+lead,d,tilt,yaw,cy,day+.25*wave)
+  let cam=view(intro?981+far*246*(1-u):1000+wave*77)
+  const {y}=cam.project(position(leg,t))
+  const floor=985+135*smooth((1-t)*10)
+  if(intro&&y<floor)cam=view(cam.cy+floor-y)
+  if(y>1370)cam=view(cam.cy+1370-y)
   return {cam,t,wave}
 }
 
@@ -86,6 +94,7 @@ export function pullback(plan,last,progress) {
   const ahead=cross(n,right)
   const forward=add(mul(n,-Math.cos(tilt)),mul(ahead,Math.sin(tilt)))
   const start=Math.hypot(...last.eye.map((x,i)=>x-from[i]))
-  const distance=mix(start,2.42,u)
-  return light(camera(add(n,mul(forward,-distance)),forward,right,1500,mix(last.cy,820,u)),mix(last.day,.99,u))
+  const distance=mix(start,plan.standoff-1,u)
+  const focal=mix(1500,1500*Math.sqrt((plan.standoff**2-1)/(3.42**2-1)),u)
+  return light(camera(add(n,mul(forward,-distance)),forward,right,focal,mix(last.cy,820,u)),mix(last.day,.99,u))
 }

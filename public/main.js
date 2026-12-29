@@ -1,7 +1,7 @@
 import { renderer } from './film.js'
 import { demo, sampleTitle, kilometres } from './story.js'
 import { movie, fps } from './export.js'
-import { cityIndex, parse, canonical, key } from './trips.js'
+import { cityIndex, parse, exact, canonical, key } from './trips.js'
 import { effects, sampleRate } from './sound.js'
 
 const workingTitle='Travel video maker'
@@ -82,7 +82,7 @@ function review(pairs,plan) {
         select.setAttribute('aria-label','Leg '+(i+1)+' '+side)
         options.forEach((city,k)=>select.add(new Option(key(city)+' · '+city.id,k)))
         select.onchange=()=>{
-          pair[side]=options[select.value]
+          pair.raw[j]=exact(options[select.value])
           trip.value=canonical(pairs);refresh()
         }
         row.append(select)
@@ -105,6 +105,7 @@ function fail(message) {
 async function refresh() {
   if(job)return
   stop();clearDownload()
+  clearTimeout(timer)
   const id=++generation
   current=null;setReady(false)
   $('review').hidden=true

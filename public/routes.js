@@ -1,5 +1,5 @@
 import {position} from './story.js'
-import {dot,ink,cream,gold,smooth,clamp,tau} from './paint.js'
+import {dot,ink,cream,word,box,smooth,clamp,tau} from './paint.js'
 import {vehicle} from './vehicle.js'
 
 function line(c,cam,leg,end,remaining,overview) {
@@ -38,10 +38,32 @@ export function marker(c,p,r,color) {
   dot(c,p.x,p.y,r+4,'#05162f83');dot(c,p.x,p.y,r,cream)
   dot(c,p.x,p.y,r*.7,color);dot(c,p.x,p.y,r*.32,cream)
 }
+// Tiny city pairs would occupy only a few pixels at globe scale.
+function inset(c,leg,t,zoom){
+  c.save()
+  c.globalAlpha=1-smooth(zoom*7)
+  const point=u=>({x:217+646*u,y:1268-205*u,visible:true})
+  const p=point(t)
+  c.lineCap='round'
+  for(const [end,width,color] of [[1,24,ink],[1,9,cream],[t,15,leg.color]]){
+    c.beginPath();c.moveTo(point(0).x,point(0).y);c.lineTo(point(end).x,point(end).y)
+    c.lineWidth=width;c.strokeStyle=color;c.stroke()
+  }
+  marker(c,point(0),31,ink);marker(c,point(1),41,'#e74723')
+  box(c,324,1375,432,64,30,'#061931db')
+  word(c,'NOT TO SCALE',540,1421,38,cream,630,'center','Barlow',5)
+  c.globalAlpha*=smooth((1-t)/.12)
+  vehicle(c,leg.mode,p.x,p.y,Math.atan2(646,205),200)
+  c.restore()
+}
 export function tracks(c,plan,cam,leg,t,frame,zoom) {
   for(const prev of plan.legs) {
     if(prev===leg)break
     line(c,cam,prev,1,false,zoom)
+  }
+  if(leg.km<200&&zoom<.15) {
+    inset(c,leg,t,zoom)
+    if(zoom===0)return
   }
   if(t<1)line(c,cam,leg,t,true,zoom)
   if(t>0)line(c,cam,leg,t,false,zoom)

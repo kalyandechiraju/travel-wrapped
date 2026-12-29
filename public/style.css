@@ -15,7 +15,7 @@ h1{font:800 clamp(54px,5.1vw,95px)/.97 Poster,Impact,sans-serif;letter-spacing:-
 #title,textarea,select{width:100%;border:1px solid #abb2b3;border-radius:5px;padding:11px 14px;background:#fffdf7}
 textarea{resize:vertical;min-height:114px;font:16px/1.72 ui-monospace,monospace;display:block;tab-size:2}
 #help{margin:10px 0 19px;font-size:.91rem}summary{font-weight:700}p{line-height:1.5;margin:8px 0}
-#errors{white-space:pre-wrap;color:#a12717;font-weight:700;overflow-wrap:anywhere}
+#approx{display:block;margin:0 0 12px}#errors{white-space:pre-wrap;color:#a12717;font-weight:700;overflow-wrap:anywhere}
 #review{border-block:1px dashed #9b9d97;padding-block:13px}
 #choices{max-height:240px;overflow:auto}#choices article{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;margin:13px 0;align-items:center}
 #choices select{padding:6px 3px;font-size:.9rem}#choices small{grid-column:1/-1}

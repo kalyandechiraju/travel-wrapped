@@ -1,0 +1,6 @@
+Seoul > Tokyo
+Tokyo > Singapore
+Singapore > Dubai
+Dubai > Cairo
+Cairo > Paris, FR
+Paris, FR > London, GB | train

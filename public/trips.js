@@ -71,7 +71,7 @@ export function parse(text,find,title='My travels') {
       for(let j=1;j<choices.length;j++) {
         const from=choices[j-1][0],to=choices[j][0]
         if(from.id===to.id||(from.lat===to.lat&&from.lon===to.lon))throw Error('These stops coincide. Choose different places.')
-        pairs.push({from,to,mode,options:[choices[j-1],choices[j]],line:i+1})
+        pairs.push({from,to,mode,raw:[places[j-1],places[j]],options:[choices[j-1],choices[j]],line:i+1})
       }
     } catch(e) {errors.push('Line '+(i+1)+' · '+e.message)}
     if(errors.length===5)break
@@ -80,5 +80,5 @@ export function parse(text,find,title='My travels') {
   return errors.length?{errors}:{errors,pairs,plan:story(pairs,title.trim()||'My travels')}
 }
 export function canonical(pairs) {
-  return pairs.map(p=>exact(p.from)+' > '+exact(p.to)+' | '+p.mode).join('\n')
+  return pairs.map(p=>(p.raw?.[0]??exact(p.from))+' > '+(p.raw?.[1]??exact(p.to))+' | '+p.mode).join('\n')
 }
