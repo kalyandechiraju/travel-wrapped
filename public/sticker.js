@@ -109,3 +109,19 @@ export function pin(c,sticker,x,y,scale=1,angle=-.08) {
   c.shadowColor='#01091bae'
   c.drawImage(sticker,-405,-350);c.restore()
 }
+
+// Project six hinged vertical paper panels.
+export function unfold(c,sticker,x,y,scale,angle,t) {
+  if(t>=1) return pin(c,sticker,x,y,scale,angle)
+  if(t<=0) return
+  c.save();c.translate(x,y);c.rotate(angle);c.scale(scale,scale)
+  const bend=(1-t)*1.42
+  const w=135*Math.cos(bend),h=135*Math.sin(bend)
+  for(let i=0;i<6;i++) {
+    const k=i%2?1:-1
+    c.save();c.translate((i-3)*w,k*h*.17);c.transform(1,-k*h*.34/w,0,1,0,0)
+    c.drawImage(sticker,i*135,0,135,700,0,-350,w+1,700)
+    c.restore()
+  }
+  c.restore()
+}
