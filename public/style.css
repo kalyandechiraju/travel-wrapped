@@ -329,3 +329,20 @@ canvas {
     flex-wrap: wrap;
   }
 }
+
+#matched {
+  font-size: 0.91rem;
+  line-height: 1.48;
+  max-height: 9.2em;
+  overflow: auto;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+#matched:empty {
+  display: none;
+}
+#matched span {
+  display: inline-block;
+  max-width: 100%;
+  font-weight: 600;
+}

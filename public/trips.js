@@ -14,56 +14,8 @@ const modes = {
   ship: 'boat',
   ferry: 'boat',
 }
-const aliases = {
-  'new york': 'new york city',
-  nyc: 'new york city',
-  bangalore: 'bengaluru',
-  bombay: 'mumbai',
-  calcutta: 'kolkata',
-  saigon: 'ho chi minh city',
-  la: 'los angeles',
-  'san fran': 'san francisco',
-  sf: 'san francisco',
-}
-const normalize = (s) =>
-  s
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .replace(/[.']/g, '')
-    .trim()
-    .replace(/\s+/g, ' ')
-export const key = (c) => c.city + ', ' + c.cc + (c.admin ? '-' + c.admin : '')
-export const exact = (c) => c.city + ' [' + c.id + ']'
-export function cityIndex(rows) {
-  const index = new Map()
-  for (const [city, cc, admin, lat, lon, id, ascii] of rows) {
-    const item = { city, cc, admin, lat, lon, id }
-    for (const name of new Set([city, ascii].filter(Boolean).map(normalize))) {
-      if (!index.has(name)) index.set(name, [])
-      index.get(name).push(item)
-    }
-  }
-  return function find(raw) {
-    const match = raw.trim().match(/^([^,\[\]]+?)(?:\s*,\s*([A-Za-z]{2})(?:-([\w]+))?|\s*\[(\d+)\])?$/)
-    if (!match) throw Error('Use a city name, optionally followed by a country code.')
-    const [, name, cc, admin, id] = match
-    const term = normalize(name)
-    const list = (index.get(aliases[term] || term) || []).filter(
-      (c) =>
-        (!cc || cc.toUpperCase() === c.cc) &&
-        (!admin || admin.toUpperCase() === c.admin) &&
-        (!id || +id === c.id),
-    )
-    if (!list.length) {
-      const hint = term.length >= 3 ? [...index.keys()].find((n) => n.startsWith(term)) : ''
-      throw Error(
-        'Unknown place “' + raw.trim() + '”.' + (hint ? ' Try ' + index.get(hint)[0].city + '.' : ''),
-      )
-    }
-    return list
-  }
-}
+import { exact } from './places.js'
+export { cityIndex, key, exact } from './places.js'
 const modePattern = Object.keys(modes).join('|')
 const prefix = new RegExp('^(' + modePattern + ')(?:\\s*[:|,]\\s*|\\s+)', 'i')
 const suffix = new RegExp('(?:\\s+by\\s+|\\s*[,|(]\\s*|\\s+)(' + modePattern + ')\\)?$', 'i')
@@ -71,12 +23,30 @@ function clean(raw) {
   return raw
     .trim()
     .replace(/^(?:[-*•]+|\d+[.)])\s*/, '')
-    .replace(/^\d{4}[-/]\d\d[-/]\d\d\s*[:–—-]?\s*/, '')
+    .replace(
+      /^"?(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})"?(?:\s*[:,–—-]\s*|\s+)/,
+      '',
+    )
     .replace(/\s+#.*$/, '')
     .replace(/\ufe0f/g, '')
     .trim()
 }
-function readLine(line) {
+function fields(line) {
+  const output = []
+  let rest = line.trim()
+  for (;;) {
+    const m = rest.match(/^(?:"((?:[^"]|"")*)"|([^",]*))\s*(,|$)/)
+    if (!m) throw Error('Check CSV quotes and commas.')
+    const field = (m[1] ?? m[2]).replaceAll('""', '"').trim()
+    if (!field) throw Error('Fill in each CSV column.')
+    output.push(field)
+    if (!m[3]) return output
+    rest = rest.slice(m[0].length).trimStart()
+  }
+}
+const header =
+  /^(?:(?:date|day)[,\t;]\s*)?(?:from|origin|departure)\s*[,\t;]\s*(?:to|destination|arrival)(?:\s*[,\t;]\s*(?:mode|transport|type))?$|^(?:cities|city|stops?|places?)$/i
+function readLine(line, find) {
   let mode
   function use(m) {
     const selected = modes[m.toLowerCase()]
@@ -101,25 +71,56 @@ function readLine(line) {
     .replace(prefix, (_, m) => use(m))
     .replace(suffix, (_, m) => use(m))
     .trim()
+    .replace(/^from\s+(?=.+\s+to\s+)/i, '')
   if (route.includes('|')) throw Error('Choose plane, train, car or boat after |.')
-  let places = route.split(/\s*(?:-+>|=>|[→➜➝➞➡>]|[–—]|\t+|;)\s*|\s+(?:to|-)\s+/i)
-  if (places.length === 1) places = route.split(/\s*,\s*/)
-  if (places.length < 2 || places.some((p) => !p.trim()))
-    throw Error('Enter two cities, like Seoul > Tokyo.')
+  const back = route.includes('↔') || route.includes('<->')
+  let places = route.split(/\s*(?:<->|-+>|=>|[↔→➜➝➞➡>]|[–—]|\t+|;)\s*|\s+(?:to|-)\s+/i)
+  if (places.length === 1) {
+    const parts = fields(route)
+    if (parts.length > 2 && Object.hasOwn(modes, parts.at(-1).toLowerCase())) use(parts.pop())
+    if (parts.length === 2 && !route.includes('"') && find.isQualifier?.(parts[1])) {
+      places = [parts.join(', ')]
+    } else places = parts
+  } else places = places.map((s) => (s.includes('"') ? fields(s).join(', ') : s))
+  if (places.some((p) => !p.trim())) throw Error('Enter two cities, like Seoul > Tokyo.')
+  if (back) {
+    if (places.length !== 2) throw Error('Use two places for a round trip.')
+    places.push(places[0])
+  }
   return { places, mode: mode || 'plane' }
 }
 export const limit = 60
 export function parse(text, find, title = 'My travels') {
   const pairs = [],
-    errors = []
+    errors = [],
+    lines = []
   if (text.length > 30000) return { errors: ['Use up to 30,000 characters.'] }
+  if (title.length > 32) return { errors: ['Keep the film title to 32 characters or fewer.'] }
+  const tooMany = () => ({ errors: ['Split this trip into videos of up to ' + limit + ' legs.'] })
+  let count = 0
   for (const [i, raw] of text.split(/\r?\n/).entries()) {
     const line = clean(raw)
-    if (!line || line.startsWith('#') || /^from[,\t] *to[,\t] *(mode|transport)$/i.test(line)) continue
+    if (!line || line.startsWith('#') || header.test(line.replaceAll('"', ''))) continue
     try {
-      const { places, mode } = readLine(line)
-      if (pairs.length + places.length - 1 > limit)
-        return { errors: ['Split this trip into videos of up to ' + limit + ' legs.'] }
+      const row = readLine(line, find)
+      lines.push({ ...row, number: i + 1 })
+      count += row.places.length - 1
+      if (count > limit || lines.length > limit + 1) return tooMany()
+    } catch (e) {
+      errors.push('Line ' + (i + 1) + ' · ' + e.message)
+    }
+    if (errors.length === 5) break
+  }
+  if (errors.length) return { errors }
+  if (lines.length > 1 && lines.every((l) => l.places.length === 1)) {
+    // A list of single stops is a continuous itinerary. No implicit link is
+    // ever added between independent pairs.
+    for (let i = lines.length - 1; i > 0; i--) lines[i].places.unshift(lines[i - 1].places[0])
+    lines.shift()
+  }
+  for (const { places, mode, number } of lines) {
+    try {
+      if (places.length < 2) throw Error('Add a destination or put one city on each line.')
       const choices = places.map(find)
       for (let j = 1; j < choices.length; j++) {
         const from = choices[j - 1][0],
@@ -132,11 +133,11 @@ export function parse(text, find, title = 'My travels') {
           mode,
           raw: [places[j - 1], places[j]],
           options: [choices[j - 1], choices[j]],
-          line: i + 1,
+          line: number,
         })
       }
     } catch (e) {
-      errors.push('Line ' + (i + 1) + ' · ' + e.message)
+      errors.push('Line ' + number + ' · ' + e.message)
     }
     if (errors.length === 5) break
   }

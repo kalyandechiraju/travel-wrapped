@@ -21,11 +21,12 @@
     <div class="line"><label for="trip">Trips</label><button id="demo" type="button">Load example</button></div>
     <textarea rows="7" id="trip" spellcheck="false" autocomplete="off" placeholder="Seoul > Tokyo&#10;Tokyo > Kyoto | train"></textarea>
     <details id="help"><summary>How to paste a route</summary>
-      <p>Use arrows, “to”, or a comma between cities. A chain like <b>Rome → Paris → London</b> works too. Each line defaults to a flight. Add <b>| train</b>, <b>| boat</b> or <b>| car</b> for other modes.</p>
-      <p>Try <b>Paris, FR</b> or <b>Paris, US-TX</b> to narrow a match. Open the route check to change a city. Distances use city centres and paths are illustrative, including roads and rail.</p>
+      <p>Put one city per line or use arrows, “to”, or CSV. Try <b>Paris ↔ Rome</b> for a return trip. A chain like <b>Rome → Paris → London</b> works too. Each line defaults to a flight. Add <b>| train</b>, <b>| boat</b> or <b>| car</b> for other modes.</p>
+      <p>Try <b>Paris, France</b> or <b>Paris, US-TX</b> to narrow a match. Open the route check to change a city. Distances use city centres and paths are illustrative, including roads and rail.</p>
     </details>
     <small id="approx">Routes show direct distances. Roads and rail are approximate.</small>
     <div id="errors" role="alert"></div>
+    <p id="matched" aria-live="polite"></p>
     <details id="review"><summary id="summary"></summary><div id="choices"></div></details>
     <div class="line tuning">
       <label for="style">Globe</label>

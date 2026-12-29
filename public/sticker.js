@@ -55,9 +55,7 @@ function texture(c) {
   c.drawImage(stock(), -405, -350)
   c.restore()
 }
-const countries = new Intl.DisplayNames('en', { type: 'region' })
-export const country = (cc) =>
-  ({ AE: 'United Arab Emirates', GB: 'United Kingdom', US: 'United States' })[cc] || countries.of(cc)
+import { country } from './places.js'
 export async function flagFor(cc) {
   const im = new Image()
   im.src = '/flags/' + cc.toLowerCase() + '.svg'

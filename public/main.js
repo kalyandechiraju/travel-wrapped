@@ -1,3 +1,4 @@
+import { country } from './places.js'
 import { photoControl } from './photos.js'
 import { renderer } from './film.js'
 import { demo, sampleTitle, kilometres } from './story.js'
@@ -35,6 +36,13 @@ function reset() {
   $('style').value = 'cinematic'
   title.value = sampleTitle
   trip.value = demo
+}
+function clearExample() {
+  if (example && trip.value !== demo) {
+    if (title.value === sampleTitle) title.value = ''
+    $('credit').checked = false
+    example = false
+  }
 }
 function stop() {
   if (playing) cancelAnimationFrame(playing)
@@ -98,6 +106,20 @@ function clearDownload() {
   $('save').hidden = true
 }
 function review(pairs, plan) {
+  const stops = []
+  let previous
+  for (const { from, to } of pairs) {
+    if (previous?.id !== from.id) stops.push(from)
+    stops.push(to)
+    previous = to
+  }
+  $('matched').replaceChildren()
+  for (const [i, city] of stops.entries()) {
+    const place = document.createElement('span')
+    place.textContent = city.city + ', ' + country(city.cc)
+    if (i) $('matched').append(' · ')
+    $('matched').append(place)
+  }
   const choices = $('choices')
   choices.replaceChildren()
   let ambiguous = 0
@@ -118,6 +140,7 @@ function review(pairs, plan) {
         select.onchange = () => {
           pair.raw[j] = exact(options[select.value])
           trip.value = canonical(pairs)
+          clearExample()
           refresh()
         }
         row.append(select)
@@ -165,6 +188,7 @@ async function refresh() {
   const id = ++generation
   current = null
   setReady(false)
+  $('matched').replaceChildren()
   $('review').hidden = true
   $('errors').textContent = ''
   status.textContent = 'Checking places…'
@@ -191,6 +215,7 @@ export async function getFilm() {
 }
 function edited() {
   $('errors').textContent = ''
+  $('matched').replaceChildren()
   $('review').hidden = true
   status.textContent = 'Checking places…'
   stop()
@@ -256,11 +281,7 @@ try {
   find = cityIndex(rows)
   prepare = render
   trip.oninput = () => {
-    if (example && trip.value !== demo) {
-      if (title.value === sampleTitle) title.value = ''
-      $('credit').checked = false
-      example = false
-    }
+    clearExample()
     edited()
   }
   title.oninput = edited

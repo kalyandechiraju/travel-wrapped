@@ -10,6 +10,8 @@ await withEditor(async (page) => {
   await page.setViewportSize({ width: 390, height: 844 })
   assert.ok(await page.evaluate(() => document.body.scrollWidth <= 390))
   await page.setViewportSize({ width: 1440, height: 960 })
+  assert.equal(await e('#credit').isChecked(), true)
+  assert.match(await e('#matched').textContent(), /Tokyo, Japan/)
   await e('#play').click()
   await page.waitForFunction(() => Number(document.querySelector('#seek').value) > 5)
   await e('#play').click()
@@ -27,7 +29,22 @@ await withEditor(async (page) => {
     assert.ok(await e('#export').isDisabled())
     console.log('Blocked', await e('#errors').textContent())
   }
+  await e('#trip').fill('Mumbai > Goa')
+  await ready()
+  assert.equal(await e('#title').inputValue(), '')
+  assert.equal(await e('#credit').isChecked(), false)
+  await e('#review').evaluate((el) => (el.open = false))
+  assert.ok(await e('#matched').isVisible())
+  assert.match(await e('#matched').textContent(), /Mumbai, India · Panjim, India/)
+  assert.equal(
+    await page.evaluate(async () => (await (await import('/main.js')).getFilm()).plan.title),
+    'My travels',
+  )
+  await e('#demo').click()
+  await ready()
+  assert.equal(await e('#credit').isChecked(), true)
   await edit(page, 'Paris > London', 'City choice')
+  assert.equal(await e('#title').inputValue(), 'City choice')
   await e('#choices select').first().selectOption({ label: 'Paris, US-TX · 4717560' })
   await ready()
   assert.match(await e('#trip').inputValue(), /4717560/)

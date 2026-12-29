@@ -165,3 +165,72 @@ test('each connected takeoff inherits sunlight, camera pose and framing', () => 
     }
   }
 })
+
+test('human qualifiers, flags and CSV match real places', () => {
+  for (const text of [
+    'Paris, France > Rome',
+    '12/03/2025 Paris > Rome',
+    'from Paris to Rome',
+    '2025-03-04,Paris,Rome',
+    '🇫🇷 Paris → Rome 🇮🇹',
+    'Date,From,To,Mode\n"2025-03-04","Paris, France","Rome, Italy","train"',
+    'City\nParis, France\nRome, Italy',
+  ]) {
+    const p = route(text)
+    assert.deepEqual(
+      p.cities.map((c) => c.cc),
+      ['FR', 'IT'],
+      text,
+    )
+    if (text.includes('train')) assert.equal(p.legs[0].mode, 'train')
+  }
+  assert.deepEqual(
+    route('Paris ↔ Rome').legs.map((l) => l.to.cc),
+    ['IT', 'FR'],
+  )
+  assert.deepEqual(
+    route('London, UK\nSan Francisco, CA\nWashington DC').cities.map((c) => c.id),
+    [2643743, 5391959, 4140963],
+  )
+  assert.equal(route('London 🇨🇦 > Paris, France').cities[0].cc, 'CA')
+  for (const bad of [
+    '"Paris, Rome',
+    'Rome > London 🇫🇷, UK',
+    'Paris ↔ Rome > Madrid',
+    'Paris > San Francisco, ZZ',
+    'Rome\nRome > London',
+    'Paris,,Rome',
+  ]) {
+    const result = parse(bad, lookup)
+    assert.equal(result.plan, undefined, bad)
+    assert.doesNotMatch(result.errors[0], /Try San Francisco\./)
+  }
+})
+test('offline traveler names prefer expected cities and preserve explicit overrides', () => {
+  const defaults = {
+    Frankfurt: 2925533,
+    Cologne: 2886242,
+    Seville: 2510911,
+    Marrakech: 2542997,
+    Bruges: 2800931,
+    Lucerne: 2659811,
+    Mecca: 104515,
+    Mysore: 1262321,
+    Cochin: 1273874,
+    Santorini: 252920,
+    Zermatt: 2657928,
+    'Quebec City': 6325494,
+    Goa: 1260607,
+    Queenstown: 6204696,
+    'St. Petersburg': 498817,
+    Bali: 1645528,
+    Medina: 109223,
+    Valencia: 2509954,
+  }
+  for (const [name, id] of Object.entries(defaults))
+    assert.equal(route('Mumbai > ' + name).legs[0].to.id, id, name)
+  assert.equal(lookup('Goa, PH')[0].id, 1712808)
+  assert.equal(lookup('Valencia, VE')[0].id, 3625549)
+  assert.equal(lookup('St. Petersburg, US-FL')[0].id, 4171563)
+  assert.equal(lookup('Queenstown, ZA')[0].id, 963516)
+})
