@@ -36,3 +36,15 @@ export const server = createServer(async (req, res) => {
   res.writeHead(body ? 200 : 404, { 'Content-Type': body ? types[extname(path)] : 'text/plain' })
   res.end(body || 'Not found')
 }).listen(port, '127.0.0.1', () => console.log('Open http://127.0.0.1:' + server.address().port))
+server.on('error', (e) => {
+  console.error(
+    e.code === 'EADDRINUSE'
+      ? 'Port ' +
+          port +
+          ' is busy. Choose another port with PORT=' +
+          (port === 4174 ? 4175 : 4174) +
+          ' npm start.'
+      : 'Could not start the local server. ' + e.message,
+  )
+  process.exitCode = 1
+})

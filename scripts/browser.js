@@ -52,8 +52,8 @@ async function ready(page) {
   if (problem) throw Error(problem)
 }
 export async function edit(page, trips, title) {
-  await page.locator('#title').fill(title)
   await page.locator('#trip').fill(trips)
+  await page.locator('#title').fill(title)
   await ready(page)
 }
 export async function save(page, path) {
