@@ -56,7 +56,13 @@ void main() {
     float spec=max(0.,dot(reflect(ray,p),sun));
     daySide+=vec3(1.,.81,.57)*pow(spec,24.)*.45*water;
     vec3 dusk=vec3(.012,.04,.112)+mix(land*.32,ocean*.18,water)*vec3(.64,.86,1.);
-    dusk+=vec3(1.,.54,.16)*pow(max(0.,city-.092)*1.35,.78)*1.55;
+    // Break up bright areas at close range. This is illustrative grain
+    // locked to geography, filtered out as the Earth shrinks.
+    vec2 grid=coord*vec2(7808.,3904.);
+    float detail=1.-smoothstep(.30,.58,max(length(dx*vec2(7808.,3904.)),length(dy*vec2(7808.,3904.))));
+    vec2 lamp=fract(grid)-.5;
+    float intensity=.45+.46*hash(floor(grid))+exp(-dot(lamp,lamp)*18.)*1.32;
+    dusk+=vec3(1.,.56,.19)*pow(max(0.,city-.092)*1.22,.84)*1.48*mix(1.,intensity,detail);
     dusk+=vec3(.21,.22,.25)*smoothstep(.48,.96,city);
     color=mix(dusk,daySide,daylight);
     color+=vec3(.24,.095,.035)*exp(-abs(.05-sunAngle)*13.);

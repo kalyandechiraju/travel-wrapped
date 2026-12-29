@@ -1,3 +1,4 @@
+import { aircraft } from './aircraft.js'
 import { position } from './story.js'
 import { dot, ink, cream, word, box, smooth, clamp, tau } from './paint.js'
 import { vehicle } from './vehicle.js'
@@ -69,8 +70,8 @@ function inset(c, leg, t, zoom) {
   marker(c, point(1), 41, '#e74723')
   box(c, 324, 1375, 432, 64, 30, '#061931db')
   word(c, 'NOT TO SCALE', 540, 1421, 38, cream, 630, 'center', 'Barlow', 5)
-  c.globalAlpha *= smooth((1 - t) / 0.12)
-  vehicle(c, leg.mode, p.x, p.y, Math.atan2(646, 205), 200)
+
+  vehicle(c, leg.mode, p.x, p.y, Math.atan2(646, 205), 146 * smooth((1 - t) / 0.07))
   c.restore()
 }
 export function tracks(c, plan, cam, leg, t, frame, zoom) {
@@ -105,16 +106,24 @@ export function tracks(c, plan, cam, leg, t, frame, zoom) {
       c.stroke()
       c.restore()
     }
-    marker(c, dest, r, '#f04a2b')
+    const aircraftDistance = cam.project(position(leg, t))
+    const clearance = Math.hypot(dest.x - aircraftDistance.x, dest.y - aircraftDistance.y)
+    const landing = smooth((frame - leg.arrival + 7) / 7)
+    const radius = r * Math.max(landing, 0.32 + 0.68 * smooth((clearance - 40) / 94))
+    marker(c, dest, radius, '#f04a2b')
   }
   if (t < 1) {
     const p = cam.project(position(leg, t))
     const a = cam.project(position(leg, t - 0.00003)),
       b = cam.project(position(leg, t + 0.00003))
     const heading = Math.atan2(b.x - a.x, a.y - b.y)
-    const size = leg.i === 0 ? 240 : 200 + Math.sin(t * Math.PI) * 32
+    const landing = smooth((leg.arrival - frame) / 8)
+    const takeoff = leg.i === 0 ? 1 : smooth((frame - leg.start) / 7)
+    const size = (leg.i === 0 ? 171 : 149 + Math.sin(t * Math.PI) * 12) * landing * takeoff
+    if (size < 3) return
+    if (leg.mode === 'plane') return aircraft(c, cam, leg, t, size)
     c.save()
-    c.globalAlpha = smooth((1 - t) / 0.11)
+
     vehicle(c, leg.mode, p.x, p.y, heading, size, Math.sin(t * tau))
     c.restore()
   }
