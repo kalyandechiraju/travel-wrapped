@@ -28,7 +28,11 @@ export function effects(plan) {
   function stamp(frame, big) {
     for (let i = 0; i < 14; i++) {
       const delay = rand() * 10
-      event(frame - 22 + delay, 0.034 + rand() * 0.043, (t, u, n) => n * Math.sin(Math.PI * u) * 0.039)
+      event(
+        (frame === plan.legs[0].arrival ? 0 : frame - 24) + delay,
+        0.034 + rand() * 0.043,
+        (t, u, n) => n * Math.sin(Math.PI * u) * 0.039,
+      )
     }
     event(
       frame,

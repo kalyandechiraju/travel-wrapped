@@ -5,7 +5,7 @@ import { movie, fps } from './export.js'
 import { cityIndex, parse, exact, canonical, key } from './trips.js'
 import { effects, sampleRate } from './sound.js'
 
-const productName = 'Travel Wrapped'
+import { productName } from './brand.js'
 const $ = (id) => document.getElementById(id)
 const trip = $('trip'),
   title = $('title'),
@@ -27,7 +27,10 @@ let prepare,
   generation = 0
 
 const photos = new Map()
+let example
 function reset() {
+  example = true
+  $('credit').checked = true
   photos.clear()
   $('style').value = 'cinematic'
   title.value = sampleTitle
@@ -168,6 +171,7 @@ async function refresh() {
   try {
     const { plan, errors, pairs } = parse(trip.value, find, title.value)
     if (errors.length) return fail(errors.join('\n'))
+    plan.credit = $('credit').checked
     review(pairs, plan)
     for (const id of photos.keys()) if (!pairs.some((pair) => pair.to.id === id)) photos.delete(id)
     const draw = await prepare(plan, new Map(photos), $('style').value === 'paper')
@@ -251,7 +255,16 @@ try {
   ])
   find = cityIndex(rows)
   prepare = render
-  trip.oninput = title.oninput = edited
+  trip.oninput = () => {
+    if (example && trip.value !== demo) {
+      if (title.value === sampleTitle) title.value = ''
+      $('credit').checked = false
+      example = false
+    }
+    edited()
+  }
+  title.oninput = edited
+  $('credit').onchange = refresh
   $('style').onchange = refresh
   $('sound').onchange = () => {
     stop()

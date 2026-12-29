@@ -13,7 +13,9 @@ import {
   scarlet,
   fonts,
 } from './paint.js'
-import { badge, flagFor, unfold } from './sticker.js'
+import { badge, flagFor } from './sticker.js'
+import { makePress } from './crumple.js'
+import { productName } from './brand.js'
 import { createEarth } from './earth.js'
 import { shot, pullback, number, kilometres } from './story.js'
 import { tracks } from './routes.js'
@@ -34,14 +36,16 @@ function displayName(city, plan) {
 }
 function header(c, leg, plan) {
   const { from, to } = leg
+  const promo = plan.credit && leg.i === 0
   c.save()
   c.shadowBlur = (10 * c.canvas.width) / 1080
   c.shadowColor = ink
+  if (promo) word(c, 'Type your trips. Get this video.', 540, 129, 82, cream, 940)
   word(
     c,
     displayName(from, plan).toUpperCase() + '   →   ' + displayName(to, plan).toUpperCase(),
     540,
-    139,
+    promo ? 194 : 139,
     43,
     cream,
     914,
@@ -65,7 +69,7 @@ function caption(c, leg, plan, t) {
   c.save()
   c.shadowColor = '#040e22c4'
   c.shadowBlur = (21 * c.canvas.width) / 1080
-  const d = leg.km * (leg.i === 0 ? 1 : t)
+  const d = leg.km * t
   const km = leg.km < 1 ? number(d * 1000) + ' M' : number(d) + (focus === 'KILOMETRES' ? '' : ' KM')
   word(c, '+' + km, 540, 1641, 196, cream, 820)
   word(
@@ -134,9 +138,12 @@ function recap(c, plan, cam, flags, u) {
     word(c, title.slice(0, split).trim(), 540, 154, 101, cream, 930)
     word(c, title.slice(split).trim(), 540, 258, 101, cream, 930)
   } else word(c, title, 540, 241, 146, cream, 940)
-  star(c, 347, 304, 16, gold)
-  star(c, 733, 304, 16, gold)
-  box(c, 384, 301, 312, 6, 2, gold)
+  if (plan.credit) word(c, productName + '  ·  FREE', 540, 335, 66, gold, 907, 'center', 'Barlow', 2)
+  else {
+    star(c, 347, 304, 16, gold)
+    star(c, 733, 304, 16, gold)
+    box(c, 384, 301, 312, 6, 2, gold)
+  }
   c.restore()
   if (u > 0.94) {
     c.save()
@@ -171,6 +178,7 @@ function recap(c, plan, cam, flags, u) {
 }
 export async function renderer() {
   const [earth] = await Promise.all([createEarth(), fonts()])
+  const press = makePress()
   const flags = new Map()
   return async function prepare(plan, photos = new Map(), paper = false) {
     for (const cc of new Set(plan.cities.map((c) => c.cc))) {
@@ -209,27 +217,17 @@ export async function renderer() {
       if (fade > 0) {
         header(c, leg, plan)
         const arrival = frame - leg.arrival
-        const fold = leg.i === 0 ? 1 : clamp((arrival + 24) / 13)
-        if (fold > 0) {
+        const age = leg.i === 0 ? frame : arrival + 24
+        if (age >= 0) {
           if (last !== leg.to.id) {
             last = leg.to.id
             sticker = badge(leg.to, flags.get(leg.to.cc), 'airmail', photos.get(leg.to.id))
           }
-          const bounce = Math.sin(clamp((arrival + 12) / 17) * Math.PI) * 0.066
           const angle = (leg.i % 2 ? 1 : -1) * (0.08 + 0.021 * Math.cos(frame * 0.074))
-          const size = (leg.i === 0 ? 1.14 : 1.03) + bounce
-          unfold(
-            c,
-            sticker,
-            540,
-            leg.i === 0 ? 520 : 578,
-            size * (0.83 + fold * 0.17),
-            angle,
-            smooth(fold),
-          )
-          c.globalAlpha *= smooth((fold - 0.3) / 0.7)
+          const size = leg.i === 0 ? 1.105 : 1.03 * smooth((age + 1) / 4)
+          press(c, sticker, 540, leg.i === 0 ? 595 : 581, size, angle, Math.min(22, age))
           star(c, 116, 400, 39 + 7 * Math.sin(frame * 0.2))
-          star(c, 913, 260, 32)
+          star(c, 913, 286, 32)
           star(c, 955, 330, 18, cream)
           c.globalAlpha = fade
         }
