@@ -222,7 +222,6 @@ p {
 #status {
   font-size: 0.89rem;
   font-weight: 700;
-  margin-top: 9px;
 }
 progress {
   width: 100%;
@@ -269,9 +268,9 @@ canvas {
   font-size: 0.9rem;
   font-variant-numeric: tabular-nums;
 }
-@media (max-height: 840px) and (min-width: 861px) {
+@media (max-height: 1060px) and (min-width: 861px) {
   .desk {
-    gap: 18px;
+    gap: 13px;
     padding-block: 16px;
   }
   header {
@@ -296,7 +295,20 @@ canvas {
     height: 50px;
   }
   #help {
-    margin: 9px 0 13px;
+    margin: 7px 0 10px;
+  }
+  #review {
+    padding-block: 9px;
+  }
+  #matched {
+    margin: 8px 0;
+    line-height: 1.35;
+  }
+  #approx {
+    margin-bottom: 7px;
+  }
+  .line.settings {
+    margin-bottom: 12px;
   }
 }
 @media (max-width: 860px) {
@@ -325,9 +337,6 @@ canvas {
   textarea {
     font-size: 14px;
   }
-  .settings {
-    flex-wrap: wrap;
-  }
 }
 
 #matched {
@@ -345,4 +354,12 @@ canvas {
   display: inline-block;
   max-width: 100%;
   font-weight: 600;
+}
+
+.output,
+.settings {
+  flex-wrap: wrap;
+}
+.line.output {
+  margin: 9px 0 0;
 }

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { cityIndex, parse, canonical, limit } from '../public/trips.js'
+import { cityIndex, parse, canonical, limit, selectPlace } from '../public/trips.js'
 import { demo, position, shot, pullback } from '../public/story.js'
 import { arc, xyz, dot } from '../public/geo.js'
 import { effects, perFrame } from '../public/sound.js'
@@ -248,4 +248,13 @@ test('city-state names and abbreviations still work in unquoted CSV', () => {
     route('Paris, 🇫🇷\nRome, 🇮🇹').cities.map((c) => c.cc),
     ['FR', 'IT'],
   )
+})
+
+test('resolving a namesake updates both sides of a connected stop', () => {
+  for (const text of ['Rome > Paris > London', 'Rome\nParis\nLondon']) {
+    const { pairs } = parse(text, lookup)
+    const plan = route(selectPlace(pairs, 0, 1, lookup('Paris, US-TX')[0]))
+    assert.equal(plan.legs[0].to.id, 4717560)
+    assert.equal(plan.legs[0].to.id, plan.legs[1].from.id)
+  }
 })

@@ -3,7 +3,7 @@ import { photoControl } from './photos.js'
 import { renderer } from './film.js'
 import { demo, sampleTitle, kilometres } from './story.js'
 import { movie, fps } from './export.js'
-import { cityIndex, parse, exact, canonical, key } from './trips.js'
+import { cityIndex, parse, selectPlace, key } from './trips.js'
 import { effects, sampleRate } from './sound.js'
 
 import { productName } from './brand.js'
@@ -138,8 +138,7 @@ function review(pairs, plan) {
         select.setAttribute('aria-label', 'Leg ' + (i + 1) + ' ' + side)
         options.forEach((city, k) => select.add(new Option(key(city) + ' · ' + city.id, k)))
         select.onchange = () => {
-          pair.raw[j] = exact(options[select.value])
-          trip.value = canonical(pairs)
+          trip.value = selectPlace(pairs, i, j, options[select.value])
           clearExample()
           refresh()
         }

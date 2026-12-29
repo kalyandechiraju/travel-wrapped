@@ -156,3 +156,14 @@ export function canonical(pairs) {
     .map((p) => (p.raw?.[0] ?? exact(p.from)) + ' > ' + (p.raw?.[1] ?? exact(p.to)) + ' | ' + p.mode)
     .join('\n')
 }
+
+// One stop in a chain appears twice in the pair editor. Keep its adjacent
+// endpoint in sync without changing other visits to the same city.
+export function selectPlace(pairs, i, j, city) {
+  const pair = pairs[i],
+    neighbor = pairs[i + (j === 0 ? -1 : 1)]
+  const value = exact(city)
+  if (neighbor && neighbor.raw[1 - j] === pair.raw[j]) neighbor.raw[1 - j] = value
+  pair.raw[j] = value
+  return canonical(pairs)
+}

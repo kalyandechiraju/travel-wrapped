@@ -43,6 +43,12 @@ await withEditor(async (page) => {
   await e('#demo').click()
   await ready()
   assert.equal(await e('#credit').isChecked(), true)
+  await e('#credit').uncheck()
+  await ready()
+  assert.equal(
+    await page.evaluate(async () => (await (await import('/main.js')).getFilm()).plan.credit),
+    false,
+  )
   await edit(page, 'Paris > London', 'City choice')
   assert.equal(await e('#title').inputValue(), 'City choice')
   await e('#choices select').first().selectOption({ label: 'Paris, US-TX · 4717560' })
