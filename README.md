@@ -1,6 +1,6 @@
 # travel-wrapped
 
-![Daylight globe with the sample route, Italy, the Norwegian fjords and an illustrated Tokyo arrival](docs/preview.jpg)
+![Frames from the fictional Seoul to London example, including Tokyo, the longest flight, Paris and the final totals](docs/preview.jpg)
 
 **Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server. Use Node.js 20+ with npm and a recent desktop Google Chrome with WebGL 2 and H.264 WebCodecs. Tested on Linux with Node 22 and Chrome 159.
 
@@ -11,7 +11,7 @@
 
 If the port is busy, run `PORT=4174 npm start` on Linux and use the printed address. Use the loopback server. Opening the HTML as a file will not work.
 
-The globe opens in **Daylight** with shaded terrain and coastal shelves. Choose **Night lights** or **Cut paper** for another look. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops get a balloon, folded glider or compass with their flag. Editing the example trips clears its default title and turns off **Intro & closing credit**. Set your own title of up to 32 characters or leave it blank for “My travels”. The credit and sound each have their own switch.
+The globe opens in **Daylight**. Its bundled maps take 24.36 MB and combine satellite surface detail, shaded terrain and coastal shelves. **Night lights** loads a further 2.96 MB when selected. Choose **Night lights** or **Cut paper** for another look. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops get a balloon, folded glider or compass with their flag. Editing the example trips clears its default title and turns off **Intro & closing credit**. Set your own title of up to 32 characters or leave it blank for “My travels”. The credit and sound each have their own switch.
 
 Use the play button or drag the timeline. Preview can skip frames on a slow computer. The exporter renders every frame in order at 1080 × 1920 and 30 fps, using limited-range H.264 in MP4 and optional 48 kHz AAC. It can take several minutes on software graphics. Leave the tab open. You can cancel, or save the completed file again.
 
@@ -61,6 +61,7 @@ There is no trip upload, tracking or user account. Only local assets are request
 - `npm test` runs the parser, geometry, timing, colour and sound tests.
 - `python3 scripts/independent.py /path/to/cities15000.zip` independently checks the six example distances against the original GeoNames archive.
 - `python3 scripts/check_video.py output/sample.mp4` checks the supplied sample with FFmpeg and ffprobe. It expects the original itinerary, frame count and sound.
+- After exporting the sample, `node scripts/gallery.js` uses FFmpeg and Chrome to rebuild the 12-frame contact sheet and six JPEGs in `output/`, and replaces `docs/preview.jpg`. Its frame choices are specific to the bundled example.
 - The product name is the single `productName` value in public/brand.js. The clip title is editable.
 - public/story.js controls timing. public/crumple.js folds the paper mesh. public/film.js composes projected routes and souvenirs over public/earth.js. public/export.js writes explicit timestamps. The editor and CLI use the same pipeline.
 
