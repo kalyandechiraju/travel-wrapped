@@ -1,0 +1,74 @@
+import {position} from './story.js'
+import {dot,ink,cream,gold,smooth,clamp,tau} from './paint.js'
+import {vehicle} from './vehicle.js'
+
+function line(c,cam,leg,end,remaining,overview) {
+  const route=new Path2D()
+  const steps=Math.ceil(Math.max(24,leg.angle*110))
+  let down=false
+  const start=remaining?end:0,stop=remaining?1:end
+  for(let j=0;j<=steps;j++) {
+    const t=start+(stop-start)*j/steps
+    const {x,y,visible}=cam.project(position(leg,t))
+    if(visible) {
+      if(down)route.lineTo(x,y)
+      else route.moveTo(x,y)
+    }
+    down=visible
+  }
+  c.save()
+  c.lineJoin=c.lineCap='round'
+  function stroke(width,color) {
+    c.lineWidth=width;c.strokeStyle=color;c.stroke(route)
+  }
+  const size=1-overview*.52
+  if(remaining) {
+    c.setLineDash([6*size,21*size]);stroke(7*size,'#fff7d8bd')
+  } else {
+    const road=leg.mode!=='plane'
+    stroke((road?29:26)*size,'#091426b5')
+    stroke((road?16:17)*size,road?cream:leg.color)
+    if(leg.mode==='train') {c.setLineDash([10*size,16*size]);stroke(6*size,ink)}
+    else stroke(3*size,'#fffade73')
+  }
+  c.restore()
+}
+export function marker(c,p,r,color) {
+  if(!p.visible)return
+  dot(c,p.x,p.y,r+4,'#05162f83');dot(c,p.x,p.y,r,cream)
+  dot(c,p.x,p.y,r*.7,color);dot(c,p.x,p.y,r*.32,cream)
+}
+export function tracks(c,plan,cam,leg,t,frame,zoom) {
+  for(const prev of plan.legs) {
+    if(prev===leg)break
+    line(c,cam,prev,1,false,zoom)
+  }
+  if(t<1)line(c,cam,leg,t,true,zoom)
+  if(t>0)line(c,cam,leg,t,false,zoom)
+  for(const prev of plan.legs) {
+    if(prev===leg)break
+    marker(c,cam.project(prev.point(0)),13-zoom*3,prev.color)
+    marker(c,cam.project(prev.point(1)),13-zoom*3,prev.color)
+  }
+  const dest=cam.project(leg.point(1)),origin=cam.project(leg.point(0))
+  if(zoom>0||leg.angle>.026)marker(c,origin,24-zoom*14,ink)
+  if(dest.visible) {
+    const r=13+27*smooth((t-.48)/.43)-zoom*28
+    const pulse=clamp((frame-leg.arrival+2)/22)
+    if(pulse>0&&pulse<1) {
+      c.save();c.globalAlpha=1-pulse;c.lineWidth=7;c.strokeStyle=cream
+      c.beginPath();c.arc(dest.x,dest.y,r+pulse*120,0,tau);c.stroke();c.restore()
+    }
+    marker(c,dest,r,'#f04a2b')
+  }
+  if(t<1) {
+    const p=cam.project(position(leg,t))
+    const a=cam.project(position(leg,t-.00003)),b=cam.project(position(leg,t+.00003))
+    const heading=Math.atan2(b.x-a.x,a.y-b.y)
+    const size=leg.i===0?240:200+Math.sin(t*Math.PI)*32
+    c.save()
+    c.globalAlpha=smooth((1-t)/.11)
+    vehicle(c,leg.mode,p.x,p.y,heading,size,Math.sin(t*tau))
+    c.restore()
+  }
+}

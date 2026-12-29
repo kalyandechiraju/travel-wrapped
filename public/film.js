@@ -1,0 +1,151 @@
+import { smooth, clamp, mix, box, dot, path, star, word, ink, cream, gold, scarlet, fonts } from './paint.js'
+import { badge, flagFor, unfold } from './sticker.js'
+import { createEarth } from './earth.js'
+import { shot, pullback, number, kilometres } from './story.js'
+import { tracks } from './routes.js'
+import { xyz } from './geo.js'
+
+const pad=n=>String(n).padStart(2,'0')
+function curtain(c,y,h,from,to) {
+  const shade=c.createLinearGradient(0,y,0,y+h)
+  shade.addColorStop(0,from);shade.addColorStop(1,to)
+  box(c,0,y,1080,h,0,shade)
+}
+function header(c,leg,plan) {
+  const {from,to}=leg
+  c.save()
+  c.shadowBlur=10*c.canvas.width/1080;c.shadowColor=ink
+  word(c,from.city.toUpperCase()+'   →   '+to.city.toUpperCase(),540,139,43,cream,914,'center','Barlow',5)
+  if(leg.i>0) {
+    const n=plan.legs.length
+    word(c,pad(leg.i+1)+'   /   '+pad(n),540,212,36,leg.color,550,'center','Barlow',5)
+  }
+  c.restore()
+}
+function caption(c,leg,plan,t) {
+  const focus=leg===plan.longest?'KILOMETRES':leg.back?'BACK AGAIN':
+    {plane:'KILOMETRES',train:'BY TRAIN',car:'BY CAR',boat:'BY BOAT'}[leg.mode]
+  c.save()
+  c.shadowColor='#040e22c4';c.shadowBlur=21*c.canvas.width/1080
+  const d=leg.km*(leg.i===0?1:t)
+  const km=leg.km<1?number(d*1000)+' M':number(d)+(focus==='KILOMETRES'?'':' KM')
+  word(c,'+'+km,540,1641,196,cream,820)
+  word(c,focus==='KILOMETRES'&&leg.km<1?'BY AIR':focus,540,1716,41,gold,903,'center','Barlow',8)
+  c.restore()
+}
+
+function labels(c,plan,cam,flags) {
+  const used=[]
+  const points=plan.cities.map(city=>cam.project(xyz(city)))
+  const cities=[plan.legs[0].from,plan.legs.at(-1).to,...plan.cities.slice(1)]
+  const seen=new Set()
+  for(const city of cities) {
+    if(seen.has(city.id))continue
+    seen.add(city.id)
+    const {x,y,visible}=cam.project(xyz(city))
+    if(!visible)continue
+    c.font='700 34px Barlow'
+    const w=90+Math.min(200,c.measureText(city.city).width)
+    const left=Math.max(37,Math.min(1043-w,x-w/2))
+    for(const top of [y-88,y+23]) {
+      if(top<338||top>1216)continue
+      if(points.some(p=>p.visible&&p.x>=left-13&&p.x<=left+w+13&&p.y>=top-15&&p.y<=top+76))continue
+      if(used.some(r=>r.left<left+w+10&&r.left+r.w+10>left&&Math.abs(r.top-top)<77))continue
+      const flag=flags.get(city.cc)
+      box(c,left,top,w,61,17,'#051329ea')
+      if(flag)c.drawImage(flag,left+15,top+14,44,33)
+      word(c,city.city,left+71,top+42,34,cream,200,'left','Barlow')
+      used.push({left,top,w})
+      break
+    }
+    if(used.length===4)break
+  }
+}
+
+function recap(c,plan,cam,flags,u) {
+  c.save();c.globalAlpha=smooth((u-.48)*3)
+  word(c,plan.title.toUpperCase(),540,241,146,cream,940)
+  star(c,347,304,16,gold);star(c,733,304,16,gold)
+  box(c,384,301,312,6,2,gold)
+  c.restore()
+  if(u>.94) {
+    c.save();c.globalAlpha=smooth((u-.94)/.06)
+    labels(c,plan,cam,flags)
+    c.restore()
+  }
+  c.save()
+  const reveal=smooth((u-.46)/.53)
+  c.translate(540,1560+590*(1-reveal));c.rotate(-.035)
+  box(c,-471,-220,942,429,30,cream)
+  for(let k of [-1,1]) {
+    dot(c,471*k,2,23,'#05152a')
+    star(c,k*366,-108,40,scarlet)
+  }
+  word(c,kilometres(plan.km),0,-53,162,ink,632)
+  c.setLineDash([13,13])
+  path(c,'M-441 2 H441',null,'#cbbfa2',4)
+  const stats=[[plan.cities.length,'CITY','CITIES'],[plan.legs.length,'LEG','LEGS'],[plan.countries,'COUNTRY','COUNTRIES']]
+  for(let i=0;i<3;i++){
+    const [value,singular,plural]=stats[i],x=(i-1)*296
+    word(c,number(value),x,113,116,scarlet,255)
+    word(c,value===1?singular:plural,x,165,34,ink,269,'center','Barlow',4)
+  }
+  c.restore()
+}
+export async function renderer() {
+  const [earth]=await Promise.all([createEarth(),fonts()])
+  const flags=new Map()
+  return async function prepare(plan) {
+    for (const cc of new Set(plan.cities.map(c=>c.cc))) {
+      if(!flags.has(cc))flags.set(cc,await flagFor(cc))
+    }
+    // Retain only the current full-resolution sticker, even on a long itinerary.
+    let last,sticker
+    return function draw(c,frame) {
+      const leg=plan.legs.find(l=>l.end>frame)||plan.legs.at(-1)
+      const zoom=clamp((frame-plan.recap)/63)
+      const {cam:close,t}=shot(leg,frame)
+      const cam=zoom?pullback(plan,close,zoom):close
+      cam.day=0
+      c.save()
+      c.setTransform(c.canvas.width/1080,0,0,c.canvas.width/1080,0,0)
+      earth(c,cam)
+      tracks(c,plan,cam,leg,t,frame,smooth(zoom))
+      curtain(c,0,420,'#0209188f','#02091800')
+      curtain(c,1270,650,'#020a1900','#020919ef')
+      const fade=1-smooth(zoom*4)
+      c.save();c.globalAlpha=fade
+      if(fade>0) {
+        header(c,leg,plan)
+        const arrival=frame-leg.arrival
+        const fold=leg.i===0?1:clamp((arrival+24)/13)
+        if(fold>0) {
+          if(last!==leg.to.id) {
+            last=leg.to.id
+            sticker=badge(leg.to,flags.get(leg.to.cc))
+          }
+          const bounce=Math.sin(clamp((arrival+12)/17)*Math.PI)*.066
+          const angle=(leg.i%2?1:-1)*(.08+.021*Math.cos(frame*.074))
+          const size=(leg.i===0?1.14:1.03)+bounce
+          unfold(c,sticker,540,leg.i===0?520:578,size*(.83+fold*.17),angle,smooth(fold))
+          c.globalAlpha*=smooth((fold-.3)/.7)
+          star(c,116,400,39+7*Math.sin(frame*.2));star(c,913,260,32)
+          star(c,955,330,18,cream)
+          c.globalAlpha=fade
+        }
+        if(leg===plan.longest && leg.i>0 && arrival < -24) {
+          const callout=smooth((frame-leg.start)/12)*smooth((-arrival-24)/13)
+          c.save();c.globalAlpha*=callout
+          c.translate(540,411);c.rotate(-.076)
+          box(c,-357,-73,714,146,5,gold)
+          word(c,'LONGEST FLIGHT',0,40,106,ink,660)
+          c.restore()
+        }
+        caption(c,leg,plan,t)
+      }
+      c.restore()
+      if(zoom)recap(c,plan,cam,flags,zoom)
+      c.restore()
+    }
+  }
+}

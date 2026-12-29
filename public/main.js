@@ -1,47 +1,38 @@
-import { arc, camera, mul, unit, cross } from './geo.js'
-import { createEarth } from './earth.js'
-import { movie } from './export.js'
-
-const earth = await createEarth()
-const cities = await (await fetch('/assets/cities.json')).json()
-const input = document.querySelector('input')
-const status = document.querySelector('span')
-const button = document.querySelector('button')
-const preview = document.querySelector('canvas').getContext('2d')
-function draw(ctx,i) {
-  const [a,b] = input.value.split('>').map(name=>{
-    const [city,cc,,lat,lon] = cities.find(c=>c[0]===name.trim()) || []
-    if(!city) throw Error('Unknown city')
-    return {city,cc,lat,lon}
-  })
-  const leg=arc(a,b)
-  const front=leg.point(.5)
-  const cam=camera(mul(front,1+leg.angle*2),mul(front,-1),unit(cross([0,1,0],front)))
-  ctx.setTransform(ctx.canvas.width/1080,0,0,ctx.canvas.width/1080,0,0)
-  earth(ctx,cam)
-  ctx.beginPath()
-  for(let j=0;j<=i;j++){
-    const {x,y}=cam.project(leg.point(j/89))
-    ctx.lineTo(x,y)
-  }
-  ctx.lineWidth=18
-  ctx.lineCap='round'
-  ctx.strokeStyle='orange'
-  ctx.stroke()
-  ctx.font='bold 75px sans-serif'
-  ctx.fillStyle='white'
-  ctx.fillText(a.city+' → '+b.city,65,250,950)
+import {renderer} from './film.js'
+import {story,sampleTitle,demo} from './story.js'
+import {movie} from './export.js'
+const rows=await (await fetch('/assets/cities.json')).json()
+const input=document.querySelector('#trip')
+input.value=demo
+const button=document.querySelector('button')
+const status=document.querySelector('span')
+const ctx=document.querySelector('canvas').getContext('2d')
+const prepare=await renderer()
+function find(name){
+  const [city,cc,,lat,lon,id]=rows.find(r=>r[0]===name.trim().split(',')[0])||[]
+  if(!city)throw Error('Unknown city '+name)
+  return {city,cc,lat,lon,id}
 }
-draw(preview,45)
+export async function getFilm() {
+  const plan=story(input.value.split('\n').map(s=>{
+    const [trip,mode]=s.split('|')
+    const [from,to]=trip.split('>').map(find)
+    return {from,to,mode:mode?.trim()||'plane'}
+  }),sampleTitle)
+  return {draw:await prepare(plan),plan}
+}
+const {draw}=await getFilm()
+draw(ctx,0)
 button.disabled=false
 button.onclick=async()=>{
   button.disabled=input.disabled=true
   try {
+    const {plan,draw}=await getFilm()
     const link=document.createElement('a')
     link.download='travel.mp4'
-    link.href=await movie(90,draw,i=>status.textContent=i+'/90')
+    link.href=await movie(plan.frames,draw,i=>status.textContent=i+'/'+plan.frames)
     link.click()
     status.textContent='Done'
-  } catch(e){status.textContent=e.message; console.error(e)}
-  finally {button.disabled=input.disabled=false}
+  }catch(e){console.error(e);status.textContent=e.message}
+  finally{input.disabled=button.disabled=false}
 }

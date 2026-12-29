@@ -79,7 +79,7 @@ export function badge(city,flag,style='airmail') {
       c.drawImage(flag,-w/2-32,204,52,39)
     }
     word(c,name,32,236,36,ink,302,'center','Barlow',4)
-    star(c,-171,226,15,scarlet);star(c,171,226,15,scarlet)
+    if(w<236){star(c,-171,226,15,scarlet);star(c,171,226,15,scarlet)}
   } else if(style==='midnight') {
     dot(c,0,0,264,cream);dot(c,0,0,240,'#7ddedc')
     c.save();c.beginPath();c.arc(0,0,231,0,tau);c.clip();c.scale(1.32,1.32)

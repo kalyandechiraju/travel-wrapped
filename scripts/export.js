@@ -14,7 +14,7 @@ try {
   await page.goto('http://127.0.0.1:'+(process.env.PORT||4173))
   await page.waitForSelector('button:enabled')
   if(trips) await page.locator('#trip').fill(trips)
-  const download=page.waitForEvent('download',{timeout:90000})
+  const download=page.waitForEvent('download',{timeout:1800000})
   await page.getByText('Export MP4').click()
   await (await download).saveAs(resolve(file))
   console.log('Saved',file)

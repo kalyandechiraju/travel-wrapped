@@ -28,6 +28,30 @@ export function vehicle(c,kind,x,y,heading,size,bank=0) {
     path(c,'M-12 -76 Q0 -87 12 -76 L12 -69 Q0 -76 -12 -69Z',ink)
     path(c,'M-13 39 Q0 34 13 39 L11 54 Q0 51 -11 54Z',scarlet)
     path(c,'M0 38 L'+(7+bank*5)+' 99 L-4 99Z',scarlet)
+  } else if(kind==='train') {
+    box(c,-31,-113,62,226,24,ink)
+    c.shadowColor='transparent'
+    for(let i=0;i<3;i++){
+      const y=-112+i*76
+      box(c,-29,y,58,72,i?8:[26,26,6,6],cream)
+      box(c,-26,y+20,52,17,6,ink)
+      box(c,-29,y+41,58,9,1,scarlet)
+      box(c,-13,y+55,26,8,3,'#b4c4cc')
+    }
+    dot(c,0,-98,5,'#ff9911')
+  } else if(kind==='car') {
+    box(c,-55,-90,110,180,28,ink)
+    c.shadowColor='transparent'
+    box(c,-51,-87,102,174,27,'#fffdfa')
+    box(c,-44,-47,88,110,17,ink)
+    box(c,-35,-19,70,62,8,'#fa552d')
+    for(let x of [-34,34]){dot(c,x,-74,10,'#ffc827');dot(c,x,73,8,scarlet)}
+  } else {
+    path(c,'M0 -112 Q79 -49 44 89 H-44 Q-79 -49 0 -112',cream,ink,4)
+    c.shadowColor='transparent'
+    path(c,'M0 -91 L34 -29 H-34Z',scarlet)
+    box(c,-37,-19,74,76,9,ink);box(c,-27,-1,54,53,5,cream)
+    box(c,-13,6,26,25,4,scarlet)
   }
   c.restore()
 }

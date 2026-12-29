@@ -43,9 +43,9 @@ void main() {
     dx.x-=round(dx.x); dy.x-=round(dy.x);
     vec3 tex=textureGrad(earth,coord,dx,dy).rgb;
     float city=textureGrad(night,coord,dx,dy).r;
-    float water=smoothstep(.012,.073,tex.b-tex.r-max(0.,tex.g-tex.b));
+    float water=smoothstep(.010,.060,tex.b-tex.r-max(0.,tex.g-tex.b))*(1.-smoothstep(.45,.72,tex.r));
     vec3 land=pow(max(tex,vec3(0.)),vec3(.72,.70,.77))*vec3(1.22,1.15,1.07);
-    vec3 ocean=vec3(.012,.062,.165)+vec3(.11,1.15,1.66)*tex.b+vec3(.0,.95,.72)*tex.g;
+    vec3 ocean=vec3(.012,.062,.165)+vec3(.11,.94,1.55)*tex.b+vec3(.0,.65,.55)*tex.g;
     float sunAngle=dot(p,sun);
     float daylight=smoothstep(-.17,.34,sunAngle);
     vec3 daySide=mix(land,ocean,water)*(.67+.54*max(0.,sunAngle));
