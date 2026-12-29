@@ -52,6 +52,32 @@ export function story(pairs, title) {
       color: palette[i % palette.length],
     }
   })
+  // Store only the exit pose, so adjacent legs share exactly the same view
+  // even when their travel directions are opposite.
+  for (const [i, leg] of legs.entries()) {
+    const prev = legs[i - 1]
+    const normal = leg.point(1),
+      tangent = cross(leg.axis, normal)
+    const north = [0, 1, 0]
+    const bearing = Math.atan2(dot(north, leg.axis), dot(north, tangent))
+    const heading = [0.67, -0.18, -0.22, 0.26, -0.21, 0.09][i % 6]
+    const yaw = bearing - heading
+    const day = [0.02, 0.38, 0.13, 0.49, 0.23, -0.022][i % 6]
+    const d = 0.236 + 0.1 * clamp(leg.angle / 0.18)
+    leg.arrive = { yaw, day, d }
+    if (prev && prev.to.id === leg.from.id) {
+      const { yaw, day, d } = prev.arrive
+      const forward = add(
+        mul(cross(prev.axis, leg.point(0)), Math.cos(yaw + orbit)),
+        mul(prev.axis, Math.sin(yaw + orbit)),
+      )
+      leg.depart = {
+        yaw: Math.atan2(dot(forward, leg.axis), dot(forward, cross(leg.axis, leg.point(0)))),
+        day,
+        d: d + drift,
+      }
+    }
+  }
   const flights = legs.filter((l) => l.mode === 'plane')
   const longest = flights.length >= 2 ? flights.reduce((a, b) => (b.km > a.km ? b : a)) : null
   const cities = [...visited.values()]
@@ -76,29 +102,41 @@ export function story(pairs, title) {
 export function position(leg, t) {
   return mul(leg.point(t), 1 + leg.height * Math.sin(t * Math.PI))
 }
+const orbit = 0.19,
+  drift = 0.023
 export function shot(leg, frame) {
-  const local = frame - leg.start
-  const u = clamp(local / leg.travel),
-    intro = leg.i === 0
-  const t = intro ? 0.43 + 0.57 * (1 - (1 - u) ** 1.6) : mix(u, smooth(u), 0.62)
-  const wave = Math.sin(Math.PI * u)
-  const base = clamp(leg.angle / 0.18)
-  const near = 0.128 + 0.181 * base
-  const high = near + Math.min(0.45, leg.angle * 0.36)
+  const u = clamp((frame - leg.start) / leg.travel)
+  const intro = leg.i === 0
+  const t = intro ? 0.43 + 0.57 * (u + u * u * (1 - u)) : smooth(u)
+  const wave = Math.sin(Math.PI * smooth(u))
+  const { arrive, depart } = leg
+  const span = leg.end - leg.arrival
+  // A slow orbit overlaps braking and continues until the next takeoff.
+  const hold = 1 - (1 - clamp((frame - leg.arrival) / span)) ** 1.35
+  const tail = ((1.35 * Math.min(0, frame - leg.arrival)) / span) * smooth((u - 0.68) / 0.32)
+  const slide = hold + tail
   const far = clamp((leg.angle - 0.19) / 0.65)
-  const d = intro ? near + 0.027 * u + 0.36 * far * (1 - u) : mix(near, high, wave)
-  const tilt = intro ? 0.68 + 0.063 * u : 0.71 - wave * (leg.i % 2 ? 0.197 : 0.122)
-  const side = [1, -1, 1, -1, 1, 1][leg.i % 6]
-  const yaw = side * (intro ? 0.48 + 0.14 * u : 0.55 + wave * (leg.i % 2 ? 0.48 : 0.24))
-  const day = [0.019, 0.38, 0.11, 0.49, 0.23, -0.035][leg.i % 6]
+  const initial = depart || {
+    yaw: intro ? 0.46 : -0.74,
+    day: arrive.day,
+    d: arrive.d - 0.022 + 0.36 * far,
+  }
+  const delta = arrive.yaw - initial.yaw
+  const yaw = initial.yaw + Math.atan2(Math.sin(delta), Math.cos(delta)) * smooth(u) + orbit * slide
+  const d =
+    mix(initial.d, arrive.d, smooth(u)) +
+    drift * slide +
+    (intro ? 0 : Math.min(0.48, leg.angle * 0.37) * wave)
+  const tilt = 0.724 - wave * (intro ? 0.033 : 0.185) - 0.032 * (slide + (depart ? 1 - smooth(u) : 0))
+  const day = mix(initial.day, arrive.day, smooth(u)) + (intro ? 0.08 : 0.245) * wave
   const lead = intro
     ? (1 - t) * Math.min(1, (leg.mode === 'plane' ? 0.183 : 0.146) / leg.angle)
     : Math.min((1 - t) * 0.55, (0.026 * wave) / leg.angle)
-  const view = (cy) => chase(leg, t + lead, d, tilt, yaw, cy, day + 0.25 * wave)
-  let cam = view(intro ? 981 + far * 246 * (1 - u) : 1000 + wave * 77)
+  const view = (cy) => chase(leg, t + lead, d, tilt, yaw, cy, day)
+  let cam = view(1040 + wave * (intro ? 0 : 101))
   const { y } = cam.project(position(leg, t))
-  const floor = 985 + 135 * smooth((1 - t) * 10)
-  if (intro && y < floor) cam = view(cam.cy + floor - y)
+  const floor = 1020 + 88 * smooth((1 - t) * 10) * smooth(t * 9)
+  if (y < floor) cam = view(cam.cy + floor - y)
   if (y > 1370) cam = view(cam.cy + 1370 - y)
   return { cam, t, wave }
 }

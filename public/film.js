@@ -1,18 +1,4 @@
-import {
-  smooth,
-  clamp,
-  mix,
-  box,
-  dot,
-  path,
-  star,
-  word,
-  ink,
-  cream,
-  gold,
-  scarlet,
-  fonts,
-} from './paint.js'
+import { smooth, clamp, mix, box, path, star, word, ink, cream, gold, scarlet, fonts } from './paint.js'
 import { badge, flagFor } from './sticker.js'
 import { makePress } from './crumple.js'
 import { productName } from './brand.js'
@@ -100,8 +86,21 @@ function labels(c, plan, cam, flags) {
     c.font = '700 34px Barlow'
     const name = displayName(city, plan)
     const w = 90 + Math.min(200, c.measureText(name).width)
-    const left = Math.max(37, Math.min(1043 - w, x - w / 2))
-    for (const top of [y - 88, y + 23]) {
+    const offsets = [
+      [0, -94],
+      [0, 31],
+      [w / 2 + 32, -31],
+      [-w / 2 - 32, -31],
+      [w * 0.54, -96],
+      [-w * 0.54, -96],
+      [w * 0.54, 32],
+      [-w * 0.54, 32],
+      [0, -174],
+      [0, 113],
+    ]
+    for (const [dx, dy] of offsets) {
+      const left = Math.max(37, Math.min(1043 - w, x - w / 2 + dx))
+      const top = y + dy
       if (top < 338 || top > 1216) continue
       if (
         points.some(
@@ -117,13 +116,21 @@ function labels(c, plan, cam, flags) {
       )
         continue
       const flag = flags.get(city.cc)
+      const endX = Math.max(left + 16, Math.min(left + w - 16, x))
+      const endY = Math.max(top + 8, Math.min(top + 53, y))
+      c.beginPath()
+      c.moveTo(x, y)
+      c.lineTo(endX, endY)
+      c.lineWidth = 3
+      c.strokeStyle = cream
+      c.stroke()
       box(c, left, top, w, 61, 17, '#051329ea')
       if (flag) c.drawImage(flag, left + 15, top + 14, 44, 33)
       word(c, name, left + 71, top + 42, 34, cream, 200, 'left', 'Barlow')
       used.push({ left, top, w })
       break
     }
-    if (used.length === 4) break
+    if (used.length === 8) break
   }
 }
 
@@ -155,9 +162,18 @@ function recap(c, plan, cam, flags, u) {
   const reveal = smooth((u - 0.46) / 0.53)
   c.translate(540, 1560 + 590 * (1 - reveal))
   c.rotate(-0.035)
-  box(c, -471, -220, 942, 429, 30, cream)
+  c.save()
+  c.beginPath()
+  c.roundRect(-471, -220, 942, 429, 30)
+  c.clip()
+  for (const x of [-471, 471]) {
+    c.moveTo(x + 23, 2)
+    c.arc(x, 2, 23, 0, Math.PI * 2)
+  }
+  c.fillStyle = cream
+  c.fill('evenodd')
+  c.restore()
   for (let k of [-1, 1]) {
-    dot(c, 471 * k, 2, 23, '#05152a')
     star(c, k * 366, -108, 40, scarlet)
   }
   word(c, kilometres(plan.km), 0, -53, 162, ink, 632)
@@ -165,7 +181,7 @@ function recap(c, plan, cam, flags, u) {
   path(c, 'M-441 2 H441', null, '#cbbfa2', 4)
   const stats = [
     [plan.cities.length, 'CITY', 'CITIES'],
-    [plan.legs.length, 'LEG', 'LEGS'],
+    [plan.legs.length, 'TRIP', 'TRIPS'],
     [plan.countries, 'COUNTRY', 'COUNTRIES'],
   ]
   for (let i = 0; i < 3; i++) {
@@ -195,8 +211,8 @@ export async function renderer() {
       cam.paper = paper
       c.save()
       c.setTransform(c.canvas.width / 1080, 0, 0, c.canvas.width / 1080, 0, 0)
-      // Cache the stationary globe while the sticker settles and on the final hold.
-      const key = t === 1 && (zoom === 0 || zoom === 1) ? [leg.i, zoom, c.canvas.width].join('/') : null
+      // Cache only the final overview.
+      const key = zoom === 1 ? [leg.i, zoom, c.canvas.width].join('/') : null
       if (key && key === heldKey) c.drawImage(held, 0, 0, 1080, 1920)
       else {
         earth(c, cam)
@@ -211,7 +227,8 @@ export async function renderer() {
       tracks(c, plan, cam, leg, t, frame, smooth(zoom))
       curtain(c, 0, 420, '#0209188f', '#02091800')
       curtain(c, 1270, 650, '#020a1900', '#020919ef')
-      const fade = 1 - smooth(zoom * 4)
+      const leave = leg.end === plan.recap ? 0 : smooth((frame - leg.end + 8) / 8)
+      const fade = (1 - smooth(zoom * 4)) * (1 - leave)
       c.save()
       c.globalAlpha = fade
       if (fade > 0) {
@@ -223,9 +240,17 @@ export async function renderer() {
             last = leg.to.id
             sticker = badge(leg.to, flags.get(leg.to.cc), 'airmail', photos.get(leg.to.id))
           }
-          const angle = (leg.i % 2 ? 1 : -1) * (0.08 + 0.021 * Math.cos(frame * 0.074))
+          const angle = (leg.i % 2 ? 1 : -1) * (0.08 + 0.021 * Math.cos(frame * 0.074) + leave * 0.14)
           const size = leg.i === 0 ? 1.105 : 1.03 * smooth((age + 1) / 4)
-          press(c, sticker, 540, leg.i === 0 ? 595 : 581, size, angle, Math.min(22, age))
+          press(
+            c,
+            sticker,
+            540,
+            (leg.i === 0 ? 595 : 581) - leave * 135,
+            size,
+            angle,
+            Math.min(22, age),
+          )
           star(c, 116, 400, 39 + 7 * Math.sin(frame * 0.2))
           star(c, 913, 286, 32)
           star(c, 955, 330, 18, cream)

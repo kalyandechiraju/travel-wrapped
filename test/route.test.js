@@ -146,3 +146,22 @@ test('every arrival has an impact and the audio stays in range', () => {
       s.subarray(l.arrival * perFrame, (l.arrival + 1) * perFrame).some((v) => Math.abs(v) > 0.3),
     )
 })
+
+test('each connected takeoff inherits sunlight, camera pose and framing', () => {
+  for (const text of [demo, 'Paris > Rome > Paris > Rome', 'Suva > Apia > Longyearbyen > Tromso']) {
+    const legs = route(text).legs
+    for (const [i, l] of legs.entries()) {
+      const end = shot(l, l.end).cam
+      const arrived = shot(l, l.arrival).cam
+      assert.ok(dot(arrived.right, end.right) < 0.999)
+      assert.ok(1 - shot(l, l.arrival - 1).t < 0.003)
+      if (i + 1 === legs.length) continue
+      const start = shot(legs[i + 1], l.end).cam
+      for (const key of ['eye', 'up', 'forward', 'right', 'sun']) {
+        for (const [j, value] of end[key].entries())
+          assert.ok(Math.abs(value - start[key][j]) < 1e-8, key)
+      }
+      assert.equal(start.cy, end.cy)
+    }
+  }
+})
