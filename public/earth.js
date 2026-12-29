@@ -45,6 +45,7 @@ export async function createEarth() {
     }
     for(const k of ['eye','right','up','forward','sun']) gl.uniform3fv(loc(k),cam[k])
     for(const k of ['focal','cy','day']) gl.uniform1f(loc(k),cam[k])
+    gl.uniform1f(loc('paper'),cam.paper?1:0)
     gl.drawArrays(gl.TRIANGLES,0,3)
     ctx.drawImage(canvas,0,0,1080,1920)
   }

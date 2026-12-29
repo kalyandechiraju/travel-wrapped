@@ -49,7 +49,7 @@ function emblem(c,city,flag) {
     c.restore()
   }
 }
-export function badge(city,flag,style='airmail') {
+export function badge(city,flag,style='airmail',photo) {
   const c=surface(810,700)
   c.translate(405,350);c.lineJoin='round'
   const title=city.city.toUpperCase()
@@ -63,7 +63,8 @@ export function badge(city,flag,style='airmail') {
     sky.addColorStop(0,'#29b7dc');sky.addColorStop(1,'#ffdc87')
     box(c,-290,-270,580,322,0,sky)
     c.translate(0,-96)
-    emblem(c,city,flag)
+    if(photo)c.drawImage(photo,-275,-169,550,330)
+    else emblem(c,city,flag)
     c.restore()
     path(c,'M-340 26 Q0 -21 336 26 L316 195 Q0 159 -316 195Z',cream,ink,8)
     path(c,'M-319 199 Q0 163 319 199',null,ink,10)

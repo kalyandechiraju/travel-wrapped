@@ -1,3 +1,4 @@
+import { photoControl } from './photos.js'
 import { renderer } from './film.js'
 import { demo, sampleTitle, kilometres } from './story.js'
 import { movie, fps } from './export.js'
@@ -12,7 +13,10 @@ const clock=f=>Math.floor(f/fps/60)+':'+String(Math.floor(f/fps)%60).padStart(2,
 $('brand').textContent=document.title=workingTitle
 let prepare,find,current,playing,source,audio,job,timer,generation=0
 
+const photos=new Map()
 function reset() {
+  photos.clear()
+  $('style').value='cinematic'
   title.value=sampleTitle
   trip.value=demo
 }
@@ -36,11 +40,12 @@ function soundtrack() {
 play.onclick=async()=>{
   if(playing)return stop()
   const film=current
+  const id=generation
   const start=+seek.value>=film.plan.frames-1?0:+seek.value
   if($('sound').checked) {
     audio??=new AudioContext()
     await audio.resume()
-    if(film!==current||job||playing)return
+    if(film!==current||id!==generation||job||playing||!$('sound').checked)return
     const data=soundtrack(),buffer=audio.createBuffer(1,data.length,sampleRate)
     buffer.copyToChannel(data,0)
     source=audio.createBufferSource()
@@ -51,7 +56,7 @@ play.onclick=async()=>{
   function step(now) {
     const f=start+Math.floor((now-then)*fps/1000)
     if(f>=film.plan.frames-1) {show(film.plan.frames-1);return stop()}
-    if(f!==+seek.value)show(f)
+    if(f>=0&&f!==+seek.value)show(f)
     playing=requestAnimationFrame(step)
   }
   playing=requestAnimationFrame(step)
@@ -90,9 +95,16 @@ function review(pairs,plan) {
     }
     const note=document.createElement('small')
     note.textContent=(i+1)+' · '+pair.mode+' · '+kilometres(plan.legs[i].km)
-    row.append(note);choices.append(row)
+    row.append(note)
+    photoControl(row,pair.to,photos,(id,image)=>{
+      if(job)return
+      if(image)photos.set(id,image)
+      else photos.delete(id)
+      refresh()
+    },message=>status.textContent=message)
+    choices.append(row)
   })
-  $('summary').textContent='Check route · '+pairs.length+(pairs.length===1?' leg':' legs')+' · '+kilometres(plan.km)+(ambiguous?' · Check names':'')
+  $('summary').textContent='Check route & photos · '+pairs.length+(pairs.length===1?' leg':' legs')+' · '+kilometres(plan.km)+(ambiguous?' · Check names':'')
   $('review').hidden=false
   if(ambiguous)$('review').open=true
 }
@@ -115,7 +127,8 @@ async function refresh() {
     const {plan,errors,pairs}=parse(trip.value,find,title.value)
     if(errors.length)return fail(errors.join('\n'))
     review(pairs,plan)
-    const draw=await prepare(plan)
+    for(const id of photos.keys())if(!pairs.some(pair=>pair.to.id===id))photos.delete(id)
+    const draw=await prepare(plan,new Map(photos),$('style').value==='paper')
     if(id!==generation)return
     current={plan,draw}
     seek.max=plan.frames-1
@@ -129,12 +142,15 @@ export async function getFilm(){
   return current
 }
 function edited(){
+  $('errors').textContent=''
+  $('review').hidden=true
+  status.textContent='Checking places…'
   stop();clearDownload();setReady(false)
   generation++
   clearTimeout(timer);timer=setTimeout(refresh,170)
 }
 function lock(busy){
-  for(const item of document.querySelectorAll('input, select, textarea, #demo, #play'))item.disabled=busy
+  for(const item of document.querySelectorAll('input, select, textarea, #demo, #play, .photo'))item.disabled=busy
   button.textContent=busy?'Cancel export':'Export MP4'
   $('progress').hidden=!busy
 }
@@ -172,6 +188,7 @@ try {
   const [rows,render]=await Promise.all([fetch('/assets/cities.json').then(r=>r.json()),renderer()])
   find=cityIndex(rows);prepare=render
   trip.oninput=title.oninput=edited
+  $('style').onchange=refresh
   $('sound').onchange=()=>{stop();clearDownload()}
   $('demo').onclick=()=>{reset();$('review').open=false;refresh()}
   await refresh()

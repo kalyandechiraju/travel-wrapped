@@ -1,10 +1,11 @@
+import { paperShader } from './paper.js'
 // Eclipse, sunset and daylight share the same perspective ray/sphere intersection.
 // Derivatives at the date line use wrapped longitude, so mip selection stays local.
 export const fragment = `#version 300 es
 precision highp float;
 in vec2 uv;
 uniform vec3 eye, forward, right, up, sun;
-uniform float focal, cy, day;
+uniform float focal, cy, day, paper;
 uniform sampler2D earth, night;
 out vec4 frag;
 
@@ -20,6 +21,7 @@ float stars(vec2 p) {
   vec2 q=fract(p)-offset;
   return smoothstep(.83,1.,k)*exp(-dot(q,q)*280.);
 }
+${paperShader}
 void main() {
   vec2 screen=vec2(uv.x*1080.,(1.-uv.y)*1920.);
   vec3 ray=normalize(forward*focal+right*(screen.x-540.)+up*(cy-screen.y));
@@ -34,6 +36,8 @@ void main() {
   sky=mix(sky,vec3(.3,.67,.86)+vec3(.32,.28,.14)*(1.-uv.y),smoothstep(.52,1.,day));
   sky+=air*(.36*exp(min(0.,h)*14.)+.55*exp(min(0.,h)*104.));
   sky+=vec3(1.,.66,.37)*lens*.22;
+  if(paper>.5)sky=vec3(.065,.14,.23)+vec3(.2,.13,.045)*uv.y
+    +vec3(1.,.85,.52)*stars(screen/52.)*.85;
   vec3 color=sky;
   if (h>0. && b<0.) {
     float root=sqrt(h);
@@ -60,9 +64,10 @@ void main() {
     color=mix(color,air,rim*.75);
     color+=vec3(.43,.68,.76)*pow(1.-root,11.)+air*rim*.55;
     color+=vec3(.67,.88,1.)*exp(-h*200.)*.55;
+    if(paper>.5)color=printGlobe(coord,p,sunAngle,rim,dx,dy);
     color=mix(sky,color,smoothstep(0.,.0015,h));
   }
   color*=1.-.18*dot(uv-.5,uv-.5);
-  color+=(hash(floor(screen))-.5)*.015;
+  color+=(hash(floor(screen))-.5)*mix(.015,.092,paper);
   frag=vec4(color,1.);
 }`

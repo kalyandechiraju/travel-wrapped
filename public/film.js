@@ -109,7 +109,7 @@ function recap(c,plan,cam,flags,u) {
 export async function renderer() {
   const [earth]=await Promise.all([createEarth(),fonts()])
   const flags=new Map()
-  return async function prepare(plan) {
+  return async function prepare(plan,photos=new Map(),paper=false) {
     for (const cc of new Set(plan.cities.map(c=>c.cc))) {
       if(!flags.has(cc))flags.set(cc,await flagFor(cc))
     }
@@ -121,6 +121,7 @@ export async function renderer() {
       const {cam:close,t}=shot(leg,frame)
       const cam=zoom?pullback(plan,close,zoom):close
       cam.day=0
+      cam.paper=paper
       c.save()
       c.setTransform(c.canvas.width/1080,0,0,c.canvas.width/1080,0,0)
       // Cache the stationary globe while the sticker settles and on the final hold.
@@ -147,7 +148,7 @@ export async function renderer() {
         if(fold>0) {
           if(last!==leg.to.id) {
             last=leg.to.id
-            sticker=badge(leg.to,flags.get(leg.to.cc))
+            sticker=badge(leg.to,flags.get(leg.to.cc),'airmail',photos.get(leg.to.id))
           }
           const bounce=Math.sin(clamp((arrival+12)/17)*Math.PI)*.066
           const angle=(leg.i%2?1:-1)*(.08+.021*Math.cos(frame*.074))
