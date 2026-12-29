@@ -40,7 +40,7 @@ After `npm ci`, save a text file in the format above and run this from the repos
 npm run export -- sample.txt output/sample.mp4 "East to West"
 ```
 
-Use a new output path for each run. Append `--silent` after the quoted title for video only. The command starts a temporary loopback server and drives the same page and export button in installed Chrome. On Linux use `CHROME_PATH=/absolute/path/to/chrome` for a nonstandard binary. To limit rendering to four CPUs on this machine, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
+Use a new output path for each run. Append `--silent` after the quoted title for video only. The command starts a temporary loopback server and drives the same page and export button in installed Chrome. On Linux use `CHROME_PATH=/absolute/path/to/chrome` for a nonstandard binary. To limit rendering to four CPUs on Linux, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
 
 There is no trip upload, tracking or user account. Only local assets are requested, including flags matched to the itinerary. The server binds to 127.0.0.1, serves an allowlist of files and keeps no request log. Reloading clears the editor. See [credits and suggested attribution](CREDITS.md) before sharing a video.
 
@@ -52,6 +52,6 @@ There is no trip upload, tracking or user account. Only local assets are request
 - The product name is the single `productName` value in public/main.js. The clip title is editable.
 - public/story.js controls timing. public/film.js composes projected routes and souvenirs over public/earth.js. public/export.js writes explicit timestamps. The editor and CLI use the same pipeline.
 
-The project licence has not been chosen yet. This repository is local.
+The project licence has not been chosen yet.
 
 To rerun the browser checks against the running server on Linux, use `TEST_PORT=4173 node scripts/smoke.js`. To include a silent test export with a sticker photo, pass two file paths after the script name, first a new MP4 destination and then a local JPEG path.
