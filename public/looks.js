@@ -1,6 +1,6 @@
 import { arc } from './geo.js'
 import { chase } from './camera.js'
-import { createEarth } from './earth.js'
+import { createEarth } from './globe.js'
 import { word, cream, ink, gold, scarlet, box, dot, star, fonts } from './paint.js'
 import { badge, pin, flagFor } from './sticker.js'
 import { vehicle } from './vehicle.js'
@@ -14,7 +14,7 @@ export async function looks() {
   canvas.width = 1080
   canvas.height = 1920
   const c = canvas.getContext('2d')
-  return (style) => {
+  return async (style) => {
     const stamp = badge(city, flag, style)
     const night = style === 'midnight',
       sky = style === 'daylight'
@@ -27,7 +27,7 @@ export async function looks() {
       night ? 1080 : 981,
       sky ? 1 : night ? -0.7 : 0.019,
     )
-    earth(c, cam)
+    await earth(c, cam)
     const shade = c.createLinearGradient(0, 1120, 0, 1910)
     shade.addColorStop(0, '#08142900')
     shade.addColorStop(1, '#020919ed')

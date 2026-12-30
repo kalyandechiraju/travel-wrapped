@@ -1,7 +1,7 @@
 import { chromium } from 'playwright-core'
 import { once } from 'node:events'
 
-export async function withEditor(run, existingPort) {
+export async function withEditor(run, existingPort, { hasTouch = false, beforeLoad } = {}) {
   process.env.PORT = '0'
   const server = existingPort ? null : (await import('../server.js')).server
   if (server && !server.listening) await once(server, 'listening')
@@ -23,6 +23,7 @@ export async function withEditor(run, existingPort) {
     const page = await browser.newPage({
       viewport: { width: 1440, height: 960 },
       acceptDownloads: true,
+      hasTouch,
     })
     page.on('pageerror', console.error)
     page.on('console', (msg) => {
@@ -35,7 +36,8 @@ export async function withEditor(run, existingPort) {
       unexpected.add(url.origin)
       return route.abort()
     })
-    await page.goto(origin)
+    if (beforeLoad) await beforeLoad(page, origin)
+    else await page.goto(origin)
     await ready(page)
     await run(page)
     if (unexpected.size) throw Error('Unexpected origins: ' + [...unexpected].join(', '))
@@ -46,14 +48,21 @@ export async function withEditor(run, existingPort) {
 }
 async function ready(page) {
   await page.waitForFunction(
-    () => !document.querySelector('#export').disabled || document.querySelector('#errors').textContent,
+    () =>
+      document.querySelector('#play:enabled') ||
+      document.querySelector('#errors').textContent ||
+      document.querySelector('#pasteError').textContent,
   )
-  const problem = await page.locator('#errors').textContent()
+  const problem =
+    (await page.locator('#errors').textContent()) ||
+    (await page.locator('#pasteError').textContent())
   if (problem) throw Error(problem)
 }
 export async function edit(page, trips, title) {
-  await page.locator('#trip').fill(trips)
   await page.locator('#title').fill(title)
+  await page.locator('#paste').click()
+  await page.locator('#trip').fill(trips)
+  await page.locator('#apply').click()
   await ready(page)
 }
 export async function save(page, path) {

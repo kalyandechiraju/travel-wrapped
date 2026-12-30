@@ -48,7 +48,7 @@ export async function movie(frames, draw, progress, signal, samples) {
   try {
     for (let i = 0; i < frames; i++) {
       signal?.throwIfAborted()
-      draw(ctx, i)
+      await draw(ctx, i)
       const pixels = i420(ctx.getImageData(0, 0, width, height).data, width, height)
       const sample = new VideoSample(pixels, {
         format: 'I420',

@@ -2,16 +2,18 @@
 
 ![Frames from the fictional Seoul to London example, including Tokyo, the longest flight, Paris and the final totals](docs/preview.jpg)
 
-**Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server. Use Node.js 20+ with npm and a recent desktop Google Chrome with WebGL 2 and H.264 WebCodecs. Tested on Linux with Node 22 and Chrome 159.
+**Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server. Use Node.js 20+ with npm and a recent Chrome or Chromium build with WebGL 2 and H.264 encoding through WebCodecs. Tested on Linux with Node 22 and Chrome 159.
+
+**Using an AI agent?** Give it [the video guide](GENERATE.md) and your itinerary. An agent with terminal access and a compatible browser can return an MP4. A chat-only agent can prepare a route to paste.
 
 ## Open it
 
 1. In the cloned folder run `npm ci && npm start`. The first install downloads packages from npm. Later launches need only `npm start`.
-2. Open [127.0.0.1:4173](http://127.0.0.1:4173) in Chrome. Paste trips, check the matches and title, then choose **Export MP4**. Press Ctrl+C in the terminal to stop the server.
+2. Open [127.0.0.1:4173](http://127.0.0.1:4173) in Chrome. Choose **Start fresh**, type a city and pick a match with a click, a tap or the arrow keys and Enter. Repeat for each stop. Use **Paste list** for a longer itinerary. Check the matches and title, then choose **Export MP4**. Press Ctrl+C in the terminal to stop the server.
 
 If the port is busy, run `PORT=4174 npm start` on Linux and use the printed address. Use the loopback server. Opening the HTML as a file will not work.
 
-The globe opens in **Daylight**. Its bundled maps take 24.36 MB and combine satellite surface detail, shaded terrain and coastal shelves. **Night lights** loads a further 2.96 MB when selected. Choose **Night lights** or **Cut paper** for another look. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops get a balloon, folded glider or compass with their flag. Editing the example trips clears its default title and turns off **Intro & closing credit**. Set your own title of up to 32 characters or leave it blank for “My travels”. The credit and sound each have their own switch.
+The globe opens in **Daylight**. Its bundled maps take 24.36 MB and combine satellite surface detail, shaded terrain and coastal shelves. **Night lights** loads a further 2.96 MB when selected. Choose **Night lights** or **Cut paper** for another look. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops get a balloon, folded glider or compass with their flag. Select a city to change it. Use the arrows to reorder stops and × to remove one. Each travel mode describes the trip to that stop. Editing stops preserves the film title and credit setting. Set your own title of up to 32 characters or leave it blank for “My travels”. The credit and sound each have their own switch.
 
 Use the play button or drag the timeline. Preview can skip frames on a slow computer. The exporter renders every frame in order at 1080 × 1920 and 30 fps, using limited-range H.264 in MP4 and optional 48 kHz AAC. It can take several minutes on software graphics. Leave the tab open. You can cancel, or save the completed file again.
 
@@ -42,7 +44,7 @@ Search is offline across 32,174 GeoNames places and filtered alternate names. Na
 
 To narrow a match, try `Paris (France)`, `Paris 🇫🇷`, `Paris, US-TX`, `Portland, Maine`, `Toronto, ON`, `Sydney, NSW`, `Manali, Himachal Pradesh` or `San Francisco, CA, USA`. US, Canadian and Australian subdivisions accept full names or postal codes. Indian states accept full names. Add the country after the state to resolve ambiguous codes. Use an arrow or quote CSV fields when a state or country name is itself a stop.
 
-Check automatic choices before exporting. The editor lists alternatives and opens the route check when names overlap. Choose a place in the dropdown to lock its GeoNames ID, or type it directly, as in `Paris [4717560]`. For a close match such as `London > Springfield`, add the state, as in `London > Springfield, Illinois`.
+Check automatic choices before exporting. For pasted trips, **Check route & photos** lists alternatives. A close match opens the check and blocks export until you choose a place. Choose a place in the dropdown to lock its GeoNames ID, or type it directly, as in `Paris [4717560]`. For a close match such as `London > Springfield`, add the state, as in `London > Springfield, Illinois`.
 
 The 665 curated names, national capitals and cities with at least 250,000 people keep their defaults. Two routes have specific local choices in either direction. Boston pairs with Portland, Maine, and Detroit pairs with Toledo, Ohio. Seattle still pairs with Portland, Oregon, and Madrid with Toledo, Spain. An explicit state or ID takes priority.
 
@@ -72,7 +74,7 @@ npm run export -- short.txt output/short.mp4 "New England"
 
 Use a new output path for each run. The title is optional. Use `--silent` for video only. Include `--credit` to show the demo intro and credit. The command prints automatic choices and alternatives before rendering. A close match stops the export. Add a country, state or GeoNames ID to the input, or pass `--accept-defaults` to keep the displayed choices. All flags work with or without a title.
 
-The command starts a temporary loopback server and drives the same page and export button in installed Chrome. On Linux use `CHROME_PATH=/absolute/path/to/chrome` for a nonstandard binary. To limit rendering to four CPUs on Linux, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
+The command starts a temporary loopback server and drives the same page and export button in installed Chrome. Set `CHROME_PATH` to the executable path for Chromium or a nonstandard Chrome installation. Some Chromium builds lack H.264 encoding. To limit rendering to four CPUs on Linux, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
 
 There is no trip upload, tracking or user account. Only local assets are requested, including flags matched to the itinerary. The server binds to 127.0.0.1, serves an allowlist of files and keeps no request log. Reloading clears the editor. See [credits and suggested attribution](CREDITS.md) before sharing a video.
 
@@ -85,7 +87,7 @@ There is no trip upload, tracking or user account. Only local assets are request
 - The product name is the single `productName` value in public/brand.js. The clip title is editable.
 - public/story.js controls timing. public/crumple.js folds the paper mesh. public/film.js composes projected routes and souvenirs over public/earth.js. public/export.js writes explicit timestamps. The editor and CLI use the same pipeline.
 
-To rerun the browser checks against the running server on Linux, use `TEST_PORT=4173 node scripts/smoke.js`. To include a silent test export with a sticker photo, pass two file paths after the script name, first a new MP4 destination and then a local JPEG path.
+Run `node scripts/startup.js` to test picking cities before the globe loads. To rerun the browser checks against the running server on Linux, use `TEST_PORT=4173 node scripts/smoke.js`. To include a silent test export with a sticker photo, pass two file paths after the script name, first a new MP4 destination and then a local JPEG path.
 
 ## Licence
 

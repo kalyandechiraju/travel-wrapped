@@ -1,15 +1,16 @@
-import { country } from './places.js'
+import { country, locationName, key, loadCityIndex } from './places.js'
 import { photoControl } from './photos.js'
 import { renderer } from './film.js'
-import { demo, sampleTitle, kilometres } from './story.js'
+import { demo, sampleTitle, kilometres, story } from './story.js'
 import { movie, fps } from './export.js'
-import { cityIndex, parse, selectPlace, key } from './trips.js'
+import { parse } from './trips.js'
+import { entry } from './entry.js'
+import { legsFrom, problem } from './stops.js'
 import { effects, sampleRate } from './sound.js'
 
 import { productName } from './brand.js'
 const $ = (id) => document.getElementById(id)
-const trip = $('trip'),
-  title = $('title'),
+const title = $('title'),
   status = $('status'),
   button = $('export'),
   play = $('play'),
@@ -18,7 +19,7 @@ const preview = $('preview').getContext('2d', { alpha: false })
 const clock = (f) =>
   Math.floor(f / fps / 60) + ':' + String(Math.floor(f / fps) % 60).padStart(2, '0')
 $('brand').textContent = document.title = productName
-let prepare,
+let rendering,
   find,
   current,
   playing,
@@ -29,23 +30,21 @@ let prepare,
   generation = 0
 
 const photos = new Map()
-let example
-function reset() {
-  example = true
+let stops = [],
+  editor
+function resetSettings() {
   $('credit').checked = true
   photos.clear()
   $('style').value = 'daylight'
   title.value = sampleTitle
-  trip.value = demo
+  $('review').open = false
 }
-function clearExample() {
-  if (example && trip.value !== demo) {
-    if (title.value === sampleTitle) title.value = ''
-    $('credit').checked = false
-    example = false
-  }
+function reset() {
+  resetSettings()
+  editor.example(parse(demo, find).pairs)
 }
 function stop() {
+  frameId++
   if (playing) cancelAnimationFrame(playing)
   if (source) source.stop()
   playing = source = null
@@ -56,9 +55,25 @@ function updateTime(frame) {
   seek.value = frame
   $('time').textContent = clock(frame) + ' / ' + clock(current.plan.frames)
 }
+// Only composite the latest requested frame. Playback, scrubbing and
+// itinerary changes can all supersede a pending globe draw.
+let frameId = 0
+const buffer = document.createElement('canvas').getContext('2d', { alpha: false })
+buffer.canvas.width = preview.canvas.width
+buffer.canvas.height = preview.canvas.height
+let drawing = Promise.resolve()
 function show(frame) {
-  current.draw(preview, frame)
-  updateTime(frame)
+  const id = ++frameId,
+    film = current
+  const task = drawing.then(async () => {
+    if (id !== frameId || film !== current) return
+    await film.draw(buffer, frame)
+    if (id !== frameId || film !== current) return
+    preview.drawImage(buffer.canvas, 0, 0)
+    updateTime(frame)
+  })
+  drawing = task.catch(() => {})
+  return task
 }
 function soundtrack() {
   return (current.audio ??= effects(current.plan))
@@ -83,106 +98,104 @@ play.onclick = async () => {
   play.textContent = 'Ⅱ'
   play.setAttribute('aria-label', 'Pause preview')
   const then = performance.now()
-  function step(now) {
-    const f = start + Math.floor(((now - then) * fps) / 1000)
-    if (f >= film.plan.frames - 1) {
-      show(film.plan.frames - 1)
-      return stop()
+  async function step(now) {
+    const run = playing
+    try {
+      const f = start + Math.floor(((now - then) * fps) / 1000)
+      if (f >= film.plan.frames - 1) {
+        await show(film.plan.frames - 1)
+        if (playing === run) stop()
+        return
+      }
+      if (f >= 0 && f !== +seek.value) await show(f)
+      if (playing === run) playing = requestAnimationFrame(step)
+    } catch (e) {
+      if (playing === run) {
+        stop()
+        fail(e.message)
+      }
     }
-    if (f >= 0 && f !== +seek.value) show(f)
-    playing = requestAnimationFrame(step)
   }
   playing = requestAnimationFrame(step)
 }
 seek.oninput = () => {
   stop()
-  show(+seek.value)
+  show(+seek.value).catch((e) => fail(e.message))
 }
+let picking = false
 function setReady(ok) {
-  play.disabled = seek.disabled = button.disabled = !ok
+  play.disabled = seek.disabled = !ok
+  button.disabled = !ok || picking || stops.some((s) => s.options[0].tie)
 }
 function clearDownload() {
   if ($('save').hasAttribute('href')) URL.revokeObjectURL($('save').href)
   $('save').removeAttribute('href')
   $('save').hidden = true
 }
-function review(pairs, plan) {
-  const stops = []
-  let previous
-  for (const { from, to } of pairs) {
-    if (previous?.id !== from.id) stops.push(from)
-    stops.push(to)
-    previous = to
-  }
-  $('matched').replaceChildren()
-  for (const [i, city] of stops.entries()) {
-    const place = document.createElement('span')
-    place.textContent = city.city + ', ' + country(city.cc)
-    if (i) $('matched').append(' · ')
-    $('matched').append(place)
-  }
+function review(plan) {
   const choices = $('choices')
   choices.replaceChildren()
-  let ambiguous = 0,
-    tied = false
-  pairs.forEach((pair, i) => {
+  let tied = false,
+    leg = 0
+  stops.forEach(({ options, typed, mode }, i) => {
+    const city = options[0]
     const row = document.createElement('article')
-    for (const [j, side] of ['from', 'to'].entries()) {
-      if (j) row.append('→')
-      const options = pair.options[j]
-      if (options.length === 1) {
-        const label = document.createElement('span')
-        label.textContent = key(pair[side])
-        row.append(label)
-      } else {
-        ambiguous++
-        const select = document.createElement('select')
-        select.dataset.typed = pair.raw[j]
-        if (options[0].tie) {
-          tied = true
-          select.dataset.tie = 'true'
-        }
-        select.setAttribute('aria-label', 'Leg ' + (i + 1) + ' ' + side + ' · ' + pair.raw[j])
-        options.forEach((city, k) => select.add(new Option(key(city) + ' · ' + city.id, k)))
-        select.onchange = () => {
-          trip.value = selectPlace(pairs, i, j, options[select.value])
-          clearExample()
-          refresh()
-        }
-        const choice = document.createElement('label')
-        choice.textContent = options[0].tie
-          ? 'Close match for “' + pair.raw[j] + '”. Choose a place.'
-          : 'Auto-selected for “' + pair.raw[j] + '”'
-        choice.append(select)
-        row.append(choice)
+    const label = document.createElement('label')
+    if (options.length > 1) {
+      const select = document.createElement('select')
+      select.dataset.typed = typed
+      if (city.tie) {
+        tied = true
+        select.dataset.tie = 'true'
+        const prompt = new Option('Choose a place…', '')
+        prompt.disabled = true
+        select.add(prompt)
       }
+      label.append((city.tie ? 'Close match for “' : 'Auto-selected for “') + typed + '”')
+      options.forEach((place, k) => {
+        const option = new Option(place.city + ', ' + locationName(place), k)
+        option.dataset.description = key(place) + ' · ' + place.id
+        select.add(option)
+      })
+      select.value = city.tie ? '' : '0'
+      select.onchange = () => {
+        if (!editor.confirm(i, options[select.value])) select.value = city.tie ? '' : '0'
+      }
+      label.append(select)
+    } else label.textContent = city.city + ', ' + locationName(city)
+    row.append(label)
+    if (mode) {
+      const note = document.createElement('small')
+      note.textContent = mode + ' · ' + kilometres(plan.legs[leg++].km)
+      label.append(note)
+      photoControl(
+        row,
+        city,
+        photos,
+        (id, image) => {
+          if (job) return
+          if (image) photos.set(id, image)
+          else photos.delete(id)
+          refresh()
+        },
+        (message) => (status.textContent = message),
+      )
     }
-    const note = document.createElement('small')
-    note.textContent = i + 1 + ' · ' + pair.mode + ' · ' + kilometres(plan.legs[i].km)
-    row.append(note)
-    photoControl(
-      row,
-      pair.to,
-      photos,
-      (id, image) => {
-        if (job) return
-        if (image) photos.set(id, image)
-        else photos.delete(id)
-        refresh()
-      },
-      (message) => (status.textContent = message),
-    )
     choices.append(row)
   })
-  $('summary').textContent =
-    'Check route & photos · ' +
-    pairs.length +
-    (pairs.length === 1 ? ' leg' : ' legs') +
-    ' · ' +
-    kilometres(plan.km) +
-    (tied ? ' · Choose a country or state' : ambiguous ? ' · Check automatic choices' : '')
+  $('totals').textContent =
+    plan.legs.length + (plan.legs.length === 1 ? ' leg' : ' legs') + ' · ' + kilometres(plan.km)
+  $('summary').textContent = tied
+    ? 'Choose a country or state to export'
+    : 'Check route & photos · ' + $('totals').textContent
   $('review').hidden = false
-  if (ambiguous) $('review').open = true
+  $('review').classList.toggle('tied', tied)
+  if (tied) $('review').open = true
+}
+
+// Match the command's output even when the editor shows localised region names.
+export function matchedPlaces() {
+  return stops.map(({ options: [c] }) => c.city + ', ' + country(c.cc)).join(' · ')
 }
 function fail(message) {
   $('errors').textContent = message
@@ -199,21 +212,33 @@ async function refresh() {
   const id = ++generation
   current = null
   setReady(false)
-  $('matched').replaceChildren()
   $('review').hidden = true
   $('errors').textContent = ''
   status.textContent = 'Checking places…'
   try {
-    const { plan, errors, pairs } = parse(trip.value, find, title.value)
-    if (errors.length) return fail(errors.join('\n'))
+    const pairs = legsFrom(stops)
+    $('filmName').textContent = title.value.trim() || 'My travels'
+    $('totals').textContent = 'Pick two cities to preview'
+    const issue = problem(stops)
+    if (issue) return fail(issue)
+    if (!pairs.length) {
+      fail('')
+      status.textContent = stops.length ? 'Pick your next city.' : 'Pick your first city.'
+      return
+    }
+    const plan = story(pairs, $('filmName').textContent)
     plan.credit = $('credit').checked
-    review(pairs, plan)
+    review(plan)
     for (const id of photos.keys()) if (!pairs.some((pair) => pair.to.id === id)) photos.delete(id)
+    status.textContent = 'Preparing the preview…'
+    const prepare = await rendering
+    if (id !== generation) return
     const draw = await prepare(plan, new Map(photos), $('style').value)
     if (id !== generation) return
     current = { plan, draw }
     seek.max = plan.frames - 1
-    show(0)
+    await show(0)
+    if (id !== generation) return
     setReady(true)
     status.textContent = 'Preview ready · ' + (plan.frames / fps).toFixed(1) + ' seconds'
   } catch (e) {
@@ -226,7 +251,6 @@ export async function getFilm() {
 }
 function edited() {
   $('errors').textContent = ''
-  $('matched').replaceChildren()
   $('review').hidden = true
   status.textContent = 'Checking places…'
   stop()
@@ -237,14 +261,15 @@ function edited() {
   timer = setTimeout(refresh, 170)
 }
 function lock(busy) {
-  for (const item of document.querySelectorAll('input, select, textarea, #demo, #play, .photo'))
+  $('entry').inert = busy
+  for (const item of document.querySelectorAll('#title, #style, #sound, #credit, #play, #seek'))
     item.disabled = busy
   button.textContent = busy ? 'Cancel export' : 'Export MP4'
   $('progress').hidden = !busy
 }
 button.onclick = async () => {
   if (job) return job.abort()
-  if (!current) return
+  if (!current || button.disabled) return
   stop()
   clearDownload()
   clearTimeout(timer)
@@ -271,7 +296,7 @@ button.onclick = async () => {
     $('save').hidden = false
     $('save').click()
     status.textContent = 'MP4 ready · ' + plan.frames + ' frames'
-    show(plan.frames - 1)
+    await show(plan.frames - 1)
   } catch (e) {
     if (e.name === 'AbortError') status.textContent = 'Export cancelled.'
     else {
@@ -283,18 +308,25 @@ button.onclick = async () => {
     lock(false)
   }
 }
-reset()
 try {
-  const [rows, render] = await Promise.all([
-    fetch('/assets/cities.json').then((r) => r.json()),
-    renderer(),
-  ])
-  find = cityIndex(rows)
-  prepare = render
-  trip.oninput = () => {
-    clearExample()
-    edited()
-  }
+  resetSettings()
+  const rows = await fetch('/assets/cities.json').then((r) => r.json())
+  find = await loadCityIndex(rows)
+  rendering = renderer()
+  editor = entry(
+    find,
+    (next) => {
+      stops = next
+      refresh()
+    },
+    reset,
+    (pending) => {
+      picking = pending
+      setReady(!play.disabled)
+    },
+  )
+  $('entry').setAttribute('aria-busy', 'false')
+  $('fresh').disabled = $('paste').disabled = false
   title.oninput = edited
   $('credit').onchange = refresh
   $('style').onchange = refresh
@@ -302,12 +334,7 @@ try {
     stop()
     clearDownload()
   }
-  $('demo').onclick = () => {
-    reset()
-    $('review').open = false
-    refresh()
-  }
-  await refresh()
+  editor.example(parse(demo, find).pairs, $('city').value)
 } catch (e) {
   fail('Could not load the atlas. ' + e.message)
 }

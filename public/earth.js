@@ -10,7 +10,7 @@ export function createEarth() {
   return (active ??= build())
 }
 async function build() {
-  const canvas = document.createElement('canvas')
+  const canvas = new OffscreenCanvas(1, 1)
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false })
   if (!gl) throw Error('Enable WebGL 2 in your browser to draw the globe.')
   const program = gl.createProgram()
@@ -65,19 +65,19 @@ async function build() {
   await texture(3, 'relief', 'relief', true)
   await texture(4, 'cover', 'cover', true)
   let night
-  function draw(ctx, cam) {
+  function draw(width, height, cam) {
     gl.uniform1f(loc('bright'), cam.daylight ? 1 : 0)
     if (gl.isContextLost()) throw Error('Graphics context lost. Reload the page to retry.')
-    if (canvas.width !== ctx.canvas.width) {
-      canvas.width = ctx.canvas.width
-      canvas.height = ctx.canvas.height
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width
+      canvas.height = height
       gl.viewport(0, 0, canvas.width, canvas.height)
     }
     for (const k of ['eye', 'right', 'up', 'forward', 'sun']) gl.uniform3fv(loc(k), cam[k])
     for (const k of ['focal', 'cy', 'day']) gl.uniform1f(loc(k), cam[k])
     gl.uniform1f(loc('paper'), cam.paper ? 1 : 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
-    ctx.drawImage(canvas, 0, 0, 1080, 1920)
+    return canvas
   }
   draw.loadNight = () => (night ??= texture(1, 'night', 'night'))
   return draw

@@ -18,8 +18,8 @@ try {
     canvas.width = 540
     canvas.height = 960
     const c = canvas.getContext('2d')
-    window.proof = (i) => {
-      draw(c, i)
+    window.proof = async (i) => {
+      await draw(c, i)
       return canvas.toDataURL('image/jpeg', 0.93).split(',')[1]
     }
     return [

@@ -22,19 +22,26 @@ async function run() {
     await edit(page, trips, title)
     await page.locator('#sound').setChecked(!silent)
     await page.locator('#credit').setChecked(credit)
-    await page.waitForSelector('#export:enabled')
-    console.log('Matched places:', await page.locator('#matched').textContent())
+    console.log(
+      'Matched places:',
+      await page.evaluate(async () => (await import('/main.js')).matchedPlaces()),
+    )
     const choices = await page.locator('#choices select').evaluateAll((selects) =>
       selects.map((s) => ({
         typed: s.dataset.typed,
         tie: s.dataset.tie === 'true',
-        chosen: s.selectedOptions[0].text,
+        chosen: s.querySelector('[value="0"]').dataset.description,
         alternatives: Array.from(s.options)
-          .filter((o) => !o.selected)
-          .map((o) => o.text),
+          .filter((o) => Number(o.value) > 0)
+          .map((o) => o.dataset.description),
       })),
     )
     checkChoices(choices, acceptDefaults)
+    if (acceptDefaults) {
+      const unresolved = page.locator('#choices select[data-tie]')
+      while (await unresolved.count()) await unresolved.first().selectOption('0')
+    }
+    await page.waitForSelector('#export:enabled')
     await save(page, path)
     console.log('Saved', path)
   })

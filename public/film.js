@@ -15,7 +15,7 @@ import {
 import { badge, flagFor } from './sticker.js'
 import { makePress } from './crumple.js'
 import { productName } from './brand.js'
-import { createEarth } from './earth.js'
+import { createEarth } from './globe.js'
 import { shot, pullback, number, kilometres } from './story.js'
 import { tracks } from './routes.js'
 import { xyz } from './geo.js'
@@ -240,7 +240,7 @@ export async function renderer() {
     }
     // Retain only the current full-resolution sticker, even on a long itinerary.
     let last, sticker, held, heldKey
-    return function draw(c, frame) {
+    return async function draw(c, frame) {
       const leg = plan.legs.find((l) => l.end > frame) || plan.legs.at(-1)
       const zoom = clamp((frame - plan.recap) / 63)
       const { cam: close, t } = shot(leg, frame)
@@ -254,7 +254,7 @@ export async function renderer() {
       const key = zoom === 1 ? [leg.i, zoom, c.canvas.width].join('/') : null
       if (key && key === heldKey) c.drawImage(held, 0, 0, 1080, 1920)
       else {
-        if (leg.km >= 200 || zoom) earth(c, cam)
+        if (leg.km >= 200 || zoom) await earth(c, cam)
         if (key) {
           held ??= document.createElement('canvas')
           held.width = c.canvas.width

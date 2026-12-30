@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="/assets/cities.json" as="fetch" crossorigin>
 <link rel="icon" href="/mark.svg">
 <link rel="stylesheet" href="/fonts.css">
 <link rel="stylesheet" href="/style.css">
@@ -15,22 +16,39 @@
 <section class="desk">
   <header><img src="/mark.svg" alt="" width="56" height="56"><strong id="brand"></strong><span>LOCAL EDITION</span></header>
   <div class="editor">
-    <h1>YOUR ITINERARY</h1>
-    <div class="line"><label for="title">Film title</label><small>On the end card</small></div>
-    <input type="text" maxlength="32" id="title" placeholder="My travels">
-    <div class="line"><label for="trip">Trips</label><button id="demo" type="button">Load example</button></div>
-    <textarea rows="6" id="trip" spellcheck="false" autocomplete="off" placeholder="Seoul > Tokyo&#10;Tokyo > Kyoto | train"></textarea>
-    <details id="help"><summary>How to paste a route</summary>
-      <p>Put one city per line or use arrows, “to”, or CSV. Try <b>Paris ↔ Rome</b> for a return trip. A chain like <b>Rome → Paris → London</b> works too. Each line defaults to a flight. Add <b>| train</b>, <b>| boat</b> or <b>| car</b> for other modes.</p>
-      <p>Try <b>Paris, France</b>, <b>Toronto, ON</b> or <b>Austin, Texas</b> to narrow a match. Check automatic choices before exporting. The film keeps your spelling. Distances use the matched points and paths are illustrative, including roads and rail.</p>
-    </details>
-    <small id="approx">Routes show direct distances. Roads and rail are approximate.</small>
-    <div id="errors" role="alert"></div>
-    <p id="matched" aria-live="polite"></p>
-    <details id="review"><summary id="summary"></summary><div id="choices"></div></details>
-    <div class="line tuning">
-      <label for="style">Globe</label>
-      <select id="style"><option value="daylight">Daylight</option><option value="night">Night lights</option><option value="paper">Cut paper</option></select>
+    <div id="entry" aria-busy="true">
+      <div class="heading">
+        <h1>YOUR ITINERARY</h1>
+        <button id="fresh" disabled>Start fresh</button>
+        <button id="demo" hidden>Load example</button>
+      </div>
+      <div class="tools">
+        <div class="picker">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="city" type="text" role="combobox" aria-controls="results" aria-autocomplete="list" aria-expanded="false" aria-label="Add a city" autocomplete="off" spellcheck="false" placeholder="Loading cities…">
+          <button id="dismiss" hidden aria-label="Cancel search">×</button>
+          <div id="results" role="listbox" aria-label="Matching cities" hidden></div>
+          <span class="sr" id="notice" role="status"></span>
+        </div>
+        <button id="paste" disabled>Paste list</button>
+      </div>
+      <dialog id="import" aria-labelledby="pasteHeading">
+        <h2 id="pasteHeading">Paste your trips</h2>
+        <p>Use one city per line, arrows, “to” or CSV. Dates are optional. Add <b>| train</b>, <b>| car</b> or <b>| boat</b> to change a flight.</p>
+        <textarea rows="6" id="trip" aria-label="Trips" spellcheck="false" autocomplete="off" placeholder="Seoul > Tokyo&#10;Tokyo > Kyoto | train"></textarea>
+        <p id="pasteError" role="alert"></p>
+        <div class="line"><button id="cancel">Cancel</button><button id="apply">Replace stops</button></div>
+      </dialog>
+      <div id="hint" role="status"></div>
+      <ol id="stops" aria-label="Stops"></ol>
+      <div id="errors" role="alert"></div>
+      <details id="review" hidden><summary id="summary"></summary><div id="choices"></div></details>
+    </div>
+    <div class="settingsGrid">
+      <label for="title">Film title<input type="text" maxlength="32" id="title" placeholder="My travels"></label>
+      <label for="style">Globe
+        <select id="style"><option value="daylight">Daylight</option><option value="night">Night lights</option><option value="paper">Cut paper</option></select>
+      </label>
     </div>
     <div class="line settings">
       <label><input type="checkbox" id="sound" checked> Sound effects</label>
@@ -41,15 +59,18 @@
     <div class="line output"><div id="status" role="status">Loading the atlas…</div><small>9:16 · 1080p · 30 fps</small></div>
     <a hidden id="save" download="travels.mp4">Save MP4 again</a>
   </div>
-  <footer>No uploads. Maps by Natural Earth and NASA Earth Observatory. Places by GeoNames, CC BY 4.0.</footer>
+  <footer>Routes show direct distances. Roads and rail are approximate.<br>No uploads. Maps by Natural Earth and NASA Earth Observatory. Places by GeoNames, CC BY 4.0.</footer>
 </section>
 <section class="theatre" aria-label="Film preview">
   <div class="player">
     <canvas id="preview" width="432" height="768" aria-label="Vertical route animation"></canvas>
+    <div class="scrub">
+      <div class="mobileInfo"><strong id="filmName"></strong><span id="totals"></span></div>
     <div class="controls">
       <button id="play" disabled aria-label="Play preview">▶</button>
       <input aria-label="Preview frame" id="seek" type="range" min="0" value="0" disabled>
       <output id="time"></output>
+    </div>
     </div>
   </div>
 </section>

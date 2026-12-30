@@ -21,14 +21,22 @@ await withEditor(async (p) => {
       c.canvas.width = 270
       c.canvas.height = 480
       const l = plan.legs.at(-1)
-      return [l.start, l.start + Math.floor(l.travel * 0.44), l.arrival + 3, plan.frames - 1].map(
-        (f) => {
-          draw(c, f)
-          return c.canvas.toDataURL('image/jpeg', 0.93).split(',')[1]
-        },
-      )
+      const frames = []
+      for (const f of [
+        l.start,
+        l.start + Math.floor(l.travel * 0.44),
+        l.arrival + 3,
+        plan.frames - 1,
+      ]) {
+        await draw(c, f)
+        frames.push(c.canvas.toDataURL('image/jpeg', 0.93).split(',')[1])
+      }
+      return frames
     })
     for (const [j, data] of images.entries())
-      await writeFile(join(process.env.TMPDIR, 'edge-' + i + j + '.jpg'), Buffer.from(data, 'base64'))
+      await writeFile(
+        join(process.env.TMPDIR, 'edge-' + i + j + '.jpg'),
+        Buffer.from(data, 'base64'),
+      )
   }
 })

@@ -6,7 +6,7 @@ const folder = process.argv[2] || 'output/maps'
 await mkdir(folder, { recursive: true })
 await withEditor(async (page) => {
   const pictures = await page.evaluate(async () => {
-    const { createEarth } = await import('/earth.js')
+    const { createEarth } = await import('/globe.js')
     const { getFilm } = await import('/main.js')
     const { camera, add, mul, unit, cross, xyz } = await import('/geo.js')
     const { light } = await import('/camera.js')
@@ -27,25 +27,25 @@ await withEditor(async (page) => {
       const forward = add(mul(n, -Math.cos(tilt)), mul(cross(n, right), Math.sin(tilt)))
       return light(camera(add(n, mul(forward, -d)), forward, right, 1500, cy))
     }
-    function daytime(cam) {
+    async function daytime(cam) {
       cam.daylight = true
       cam.paper = false
-      earth(c, cam)
+      await earth(c, cam)
     }
     const last = plan.legs.at(-1)
     const globe = pullback(plan, shot(last, plan.recap).cam, 1)
     const overview = camera(globe.eye, globe.forward, globe.right, globe.focal, 960)
     light(overview)
-    daytime(overview)
+    await daytime(overview)
     tracks(c, plan, overview, last, 1, plan.frames - 1, 1)
     keep('a')
     // Italy and the central Mediterranean.
-    daytime(region(41.7, 11.95, 0.334, 0.625, 1070))
+    await daytime(region(41.7, 11.95, 0.334, 0.625, 1070))
     keep('b')
     // Western Norway, including Bergen and the Sognefjord.
-    daytime(region(61.37, 7.6, 0.132, 0.752, 1080))
+    await daytime(region(61.37, 7.6, 0.132, 0.752, 1080))
     keep('c')
-    draw(c, 44)
+    await draw(c, 44)
     keep('d')
     return result
   })
