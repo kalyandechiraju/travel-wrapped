@@ -41,6 +41,14 @@ await withEditor(async (page) => {
     'My travels',
   )
   assert.match(await e('#choices').textContent(), /Auto-selected for “Goa”/)
+  await edit(page, 'London > Springfield', 'Check the state')
+  assert.ok(await e('#review').evaluate((el) => el.open))
+  assert.match(await e('#summary').textContent(), /Choose a country or state/)
+  assert.match(await e('#choices').textContent(), /Close match for “Springfield”/)
+  await e('select[data-tie="true"]').selectOption({ label: 'Springfield, US-IL · 4250542' })
+  await ready()
+  assert.equal(await e('select[data-tie="true"]').count(), 0)
+  assert.match(await e('#trip').inputValue(), /4250542/)
   await edit(page, 'Boston > Portland > Bangor', 'New England')
   assert.match(
     await e('#choices select[data-typed="Portland"] option:checked').first().textContent(),

@@ -1,10 +1,10 @@
 import { readFile, mkdir, access } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { withEditor, edit, save } from './browser.js'
-import { options, choiceMessage } from './options.js'
+import { options, checkChoices } from './options.js'
 
 async function run() {
-  const { input, file, title, silent, credit } = options(process.argv.slice(2))
+  const { input, file, title, silent, credit, acceptDefaults } = options(process.argv.slice(2))
   const path = resolve(file)
   if (
     await access(path).then(
@@ -27,13 +27,14 @@ async function run() {
     const choices = await page.locator('#choices select').evaluateAll((selects) =>
       selects.map((s) => ({
         typed: s.dataset.typed,
+        tie: s.dataset.tie === 'true',
         chosen: s.selectedOptions[0].text,
         alternatives: Array.from(s.options)
           .filter((o) => !o.selected)
           .map((o) => o.text),
       })),
     )
-    for (const message of new Set(choices.map(choiceMessage))) console.warn(message)
+    checkChoices(choices, acceptDefaults)
     await save(page, path)
     console.log('Saved', path)
   })

@@ -123,7 +123,8 @@ function review(pairs, plan) {
   }
   const choices = $('choices')
   choices.replaceChildren()
-  let ambiguous = 0
+  let ambiguous = 0,
+    tied = false
   pairs.forEach((pair, i) => {
     const row = document.createElement('article')
     for (const [j, side] of ['from', 'to'].entries()) {
@@ -137,6 +138,10 @@ function review(pairs, plan) {
         ambiguous++
         const select = document.createElement('select')
         select.dataset.typed = pair.raw[j]
+        if (options[0].tie) {
+          tied = true
+          select.dataset.tie = 'true'
+        }
         select.setAttribute('aria-label', 'Leg ' + (i + 1) + ' ' + side + ' · ' + pair.raw[j])
         options.forEach((city, k) => select.add(new Option(key(city) + ' · ' + city.id, k)))
         select.onchange = () => {
@@ -145,7 +150,9 @@ function review(pairs, plan) {
           refresh()
         }
         const choice = document.createElement('label')
-        choice.textContent = 'Auto-selected for “' + pair.raw[j] + '”'
+        choice.textContent = options[0].tie
+          ? 'Close match for “' + pair.raw[j] + '”. Choose a place.'
+          : 'Auto-selected for “' + pair.raw[j] + '”'
         choice.append(select)
         row.append(choice)
       }
@@ -173,7 +180,7 @@ function review(pairs, plan) {
     (pairs.length === 1 ? ' leg' : ' legs') +
     ' · ' +
     kilometres(plan.km) +
-    (ambiguous ? ' · Check automatic choices' : '')
+    (tied ? ' · Choose a country or state' : ambiguous ? ' · Check automatic choices' : '')
   $('review').hidden = false
   if (ambiguous) $('review').open = true
 }

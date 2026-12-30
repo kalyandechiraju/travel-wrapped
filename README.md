@@ -42,7 +42,11 @@ Search is offline across 32,174 GeoNames places and filtered alternate names. Na
 
 To narrow a match, try `Paris (France)`, `Paris 🇫🇷`, `Paris, US-TX`, `Portland, Maine`, `Toronto, ON`, `Sydney, NSW`, `Manali, Himachal Pradesh` or `San Francisco, CA, USA`. US, Canadian and Australian subdivisions accept full names or postal codes. Indian states accept full names. Add the country after the state to resolve ambiguous codes. Use an arrow or quote CSV fields when a state or country name is itself a stop.
 
-Check automatic choices before exporting. Curated defaults cover 665 travel names. Other searches start with exact names, then alternate names, favouring larger places. A direct namesake within 500 km of a neighbouring stop can win if it cuts the total distance to adjacent stops by more than 45%. This can guess wrong on long flights. Use the dropdown to lock in a specific GeoNames ID, such as `Paris [4717560]`. The command prints your input, automatic selections and alternatives before rendering.
+Check automatic choices before exporting. The editor lists alternatives and opens the route check when names overlap. Choose a place in the dropdown to lock its GeoNames ID, or type it directly, as in `Paris [4717560]`. For a close match such as `London > Springfield`, add the state, as in `London > Springfield, Illinois`.
+
+The 665 curated names, national capitals and cities with at least 250,000 people keep their defaults. Two routes have specific local choices in either direction. Boston pairs with Portland, Maine, and Detroit pairs with Toledo, Ohio. Seattle still pairs with Portland, Oregon, and Madrid with Toledo, Spain. An explicit state or ID takes priority.
+
+For smaller places, a direct namesake can compete if it has at least half the default's population. A neighbouring stop must be within 250 km of the winner and more than twice as far from the runner-up. If the evidence conflicts or gives no clear winner, the editor flags a close match. A single leg never switches both ends.
 
 Some destinations use a representative point. Goa uses Panjim, Bali uses Denpasar, Santorini uses Firá and Cappadocia uses Göreme. Countries and islands can use a geographic centre. Many villages are absent. Unknown, malformed and coincident stops block export. Split lists longer than 60 trips. The encoded video is held in memory.
 
@@ -66,13 +70,15 @@ Boston > Portland | train
 npm run export -- short.txt output/short.mp4 "New England"
 ```
 
-Use a new output path for each run. The title is optional. Use `--silent` for video only. Include `--credit` to show the demo intro and credit. Both flags work with or without a title. The command starts a temporary loopback server and drives the same page and export button in installed Chrome. On Linux use `CHROME_PATH=/absolute/path/to/chrome` for a nonstandard binary. To limit rendering to four CPUs on Linux, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
+Use a new output path for each run. The title is optional. Use `--silent` for video only. Include `--credit` to show the demo intro and credit. The command prints automatic choices and alternatives before rendering. A close match stops the export. Add a country, state or GeoNames ID to the input, or pass `--accept-defaults` to keep the displayed choices. All flags work with or without a title.
+
+The command starts a temporary loopback server and drives the same page and export button in installed Chrome. On Linux use `CHROME_PATH=/absolute/path/to/chrome` for a nonstandard binary. To limit rendering to four CPUs on Linux, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
 
 There is no trip upload, tracking or user account. Only local assets are requested, including flags matched to the itinerary. The server binds to 127.0.0.1, serves an allowlist of files and keeps no request log. Reloading clears the editor. See [credits and suggested attribution](CREDITS.md) before sharing a video.
 
 ## Development
 
-- `npm test` runs the licence, lookup, parser, geometry, timing, colour and sound tests.
+- `npm test` runs the licence, lookup, parser, geometry, timing, colour and sound tests. The lookup tests cover [1,106 names](test/destinations.txt) and every directed pair of [183 major destinations](test/major-cities.txt).
 - `python3 scripts/independent.py /path/to/cities15000.zip` independently checks the six example distances against the original GeoNames archive.
 - `python3 scripts/check_video.py output/sample.mp4` checks the supplied sample with FFmpeg and ffprobe. It expects the original itinerary, frame count and sound.
 - After exporting the sample, `node scripts/gallery.js` uses FFmpeg and Chrome to rebuild the 12-frame contact sheet and six JPEGs in `output/`, and replaces `docs/preview.jpg`. Its frame choices are specific to the bundled example.
