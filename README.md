@@ -2,11 +2,44 @@
 
 ![Frames from the fictional Seoul to London example, including Tokyo, the longest flight, Paris and the final totals](docs/preview.jpg)
 
-**Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server. Use Node.js 20+ with npm and a recent Chrome or Chromium build with WebGL 2 and H.264 encoding through WebCodecs. Tested on Linux with Node 22 and Chrome 159.
+**Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server.
 
-**Using an AI agent?** Give it [the video guide](GENERATE.md) and your itinerary. An agent with terminal access and a compatible browser can return an MP4. A chat-only agent can prepare a route to paste.
+## Try these prompts with an AI agent
+
+Copy a prompt and swap in your trips. Each includes the [video guide](GENERATE.md).
+An agent with terminal access and a compatible Chrome or Chromium build can make the MP4.
+For a chat-only assistant, try the last prompt.
+
+**Make a round-trip video**
+
+```text
+I flew from Bengaluru to Singapore, then to Tokyo and back to Bengaluru.
+Make a vertical video called “My Asia Trip” and send me the MP4.
+Follow the guide below.
+https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
+```
+
+**Combine two trips in a silent video**
+
+```text
+I took a train from Paris, France to London, UK.
+On a separate trip, I drove from Boston, Massachusetts to Portland, Maine.
+Make one silent MP4 called “Two Getaways”. Don’t connect London to Boston.
+https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
+```
+
+**Turn travel notes into a list to paste**
+
+```text
+I flew from Kochi, India to Mumbai, then took a train to Pune.
+Format this for Travel Wrapped’s Paste list using the guide below.
+Return only the route, one leg per line, with the travel mode.
+https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
+```
 
 ## Open it
+
+Use Node.js 20+ with npm and a recent Chrome or Chromium build with WebGL 2 and H.264 encoding through WebCodecs. Tested on Linux with Node 22 and Chrome 159.
 
 1. In the cloned folder run `npm ci && npm start`. The first install downloads packages from npm. Later launches need only `npm start`.
 2. Open [127.0.0.1:4173](http://127.0.0.1:4173) in Chrome. Choose **Start fresh**, type a city and pick a match with a click, a tap or the arrow keys and Enter. Repeat for each stop. Use **Paste list** for a longer itinerary. Check the matches and title, then choose **Export MP4**. Press Ctrl+C in the terminal to stop the server.
