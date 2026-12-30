@@ -1,6 +1,8 @@
 # Sources and reuse
 
-All cartography, city lookups, fonts, flags, rendering and sound are local. No map tiles are requested. No code, footage or art from WaveSpeed, FlightWrapped or the reference video was used.
+The [MIT licence](LICENSE) covers Travel Wrapped’s own code and drawings. The maps, city data, fonts, flags and third-party packages retain the terms and credits below.
+
+All cartography, city lookups, fonts, flags, rendering and sound are local. No map tiles are requested.
 
 ## Data in this repository
 
@@ -13,11 +15,11 @@ All cartography, city lookups, fonts, flags, rendering and sound are local. No m
 
 Suggested credit to keep with a shared video
 
-> Maps by Natural Earth and NASA Earth Observatory (Blue Marble and Black Marble, adapted). Places adapted from GeoNames.org, CC BY 4.0. Flags by Panayiotis Lipiridis and contributors, MIT.
+> Maps by Natural Earth and NASA Earth Observatory (Blue Marble and Black Marble, adapted). Places adapted from [GeoNames](https://www.geonames.org/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Flags by Panayiotis Lipiridis and contributors, MIT.
 
 ## Dependencies installed by npm
 
-No vendored runtime or remote CDN is required. Exact versions and package sources are in package-lock.json. Notices ship inside the installed packages. Retain them if redistributing the dependencies.
+No vendored runtime or remote CDN is required. Exact versions and package sources are in package-lock.json. Notices ship inside the installed packages. Retain them if redistributing the dependencies, including the FFmpeg notices and source information for the AAC worker. The [flag licence](docs/licenses/flag-icons.txt) and [font licence](docs/licenses/barlow.txt) are also included here for the rendered examples.
 
 | Component | Source and terms |
 | --- | --- |
@@ -29,4 +31,4 @@ No vendored runtime or remote CDN is required. Exact versions and package source
 | Formatting | [Prettier](https://github.com/prettier/prettier), MIT. Development only. |
 | Transitive type definitions | @types/dom-webcodecs and @types/dom-mediacapture-transform from [DefinitelyTyped](https://github.com/DefinitelyTyped/DefinitelyTyped), MIT. |
 
-The six landmark illustrations, flag frames, vehicle drawings, paper effects, header icon, camera and globe shaders are original code here. The sounds are generated from filtered noise, impulses and damped sine waves. There are no downloaded sounds or music. The sample route is fictional. Project licensing has not been chosen.
+The six landmark illustrations, flag frames, vehicle drawings, paper effects, header icon, camera and globe shaders are original code here. The sounds are generated from filtered noise, impulses and damped sine waves. There are no downloaded sounds or music. The sample route is fictional.
