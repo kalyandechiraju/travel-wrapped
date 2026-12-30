@@ -167,14 +167,16 @@ export function badge(city, flag, style = 'airmail', photo) {
   const c = surface(810, 700)
   c.translate(405, 350)
   c.lineJoin = 'round'
-  const title = city.city.toUpperCase()
+  const title = (city.label || city.city).toUpperCase()
   if (style === 'airmail') {
     const edge =
       'M-286 6 C-264 -164 -189 -283 0 -283 C174 -283 265 -153 286 6 L339 26 L319 198 L235 191 L210 265 Q0 302 -210 265 L-235 191 L-318 199 L-345 26Z'
     path(c, edge, cream, cream, 42)
     path(c, edge, null, ink, 9)
     c.save()
-    c.clip(new Path2D('M-270 35 C-258 -140 -163 -265 0 -265 C162 -265 258 -140 270 35 L271 69 H-270Z'))
+    c.clip(
+      new Path2D('M-270 35 C-258 -140 -163 -265 0 -265 C162 -265 258 -140 270 35 L271 69 H-270Z'),
+    )
     const sky = c.createLinearGradient(0, -251, 0, 15)
     sky.addColorStop(0, '#29b7dc')
     sky.addColorStop(1, '#ffdc87')

@@ -1,4 +1,17 @@
-import { smooth, clamp, mix, box, path, star, word, ink, cream, gold, scarlet, fonts } from './paint.js'
+import {
+  smooth,
+  clamp,
+  mix,
+  box,
+  path,
+  star,
+  word,
+  ink,
+  cream,
+  gold,
+  scarlet,
+  fonts,
+} from './paint.js'
 import { badge, flagFor } from './sticker.js'
 import { makePress } from './crumple.js'
 import { productName } from './brand.js'
@@ -14,31 +27,25 @@ function curtain(c, y, h, from, to) {
   shade.addColorStop(1, to)
   box(c, 0, y, 1080, h, 0, shade)
 }
-function displayName(city, plan) {
-  const same = plan.cities.filter((other) => other.city === city.city)
-  if (same.length < 2) return city.city
-  const suffix = same.filter((x) => x.cc === city.cc).length > 1 ? city.admin : city.cc
-  return city.city + ' ' + (suffix || city.id)
-}
-function header(c, leg, plan, frame) {
+export const displayName = (city) => city.label || city.city
+
+export function header(c, leg, plan, frame) {
   const { from, to } = leg
   const opening = plan.credit && leg.i === 0
-  const promo = opening ? 1 - smooth((frame - 30) / 7) : 0
   c.save()
   // Clear the header before the sticker slides up through this space.
   c.globalAlpha *= 1 - smooth((frame - leg.end + 13) / 5)
   c.shadowBlur = (10 * c.canvas.width) / 1080
   c.shadowColor = ink
-  if (promo) {
-    c.save()
-    c.globalAlpha *= promo
+  if (opening) {
+    c.globalAlpha *= 1 - smooth((frame - 69) / 7)
     word(c, 'Type your trips. Get this video.', 540, 127, 82, cream, 940)
     c.restore()
+    return
   }
-  if (opening) c.globalAlpha *= smooth((frame - 37) / 7)
   word(
     c,
-    displayName(from, plan).toUpperCase() + '   →   ' + displayName(to, plan).toUpperCase(),
+    displayName(from).toUpperCase() + '   →   ' + displayName(to).toUpperCase(),
     540,
     144,
     43,
@@ -53,7 +60,18 @@ function header(c, leg, plan, frame) {
     // underneath the route once the paper starts opening.
     c.globalAlpha *= 1 - smooth((frame - leg.arrival + 24) / 9)
     const n = plan.legs.length
-    word(c, pad(leg.i + 1) + '   /   ' + pad(n), 540, 212, 36, leg.color, 550, 'center', 'Barlow', 5)
+    word(
+      c,
+      pad(leg.i + 1) + '   /   ' + pad(n),
+      540,
+      212,
+      36,
+      leg.color,
+      550,
+      'center',
+      'Barlow',
+      5,
+    )
   }
   c.restore()
 }
@@ -68,7 +86,8 @@ function caption(c, leg, plan, t) {
   c.shadowColor = '#040e22c4'
   c.shadowBlur = (21 * c.canvas.width) / 1080
   const d = leg.km * t
-  const km = leg.km < 1 ? number(d * 1000) + ' M' : number(d) + (focus === 'KILOMETRES' ? '' : ' KM')
+  const km =
+    leg.km < 1 ? number(d * 1000) + ' M' : number(d) + (focus === 'KILOMETRES' ? '' : ' KM')
   word(c, '+' + km, 540, 1641, 196, cream, 820)
   word(
     c,
@@ -85,7 +104,7 @@ function caption(c, leg, plan, t) {
   c.restore()
 }
 
-function labels(c, plan, cam, flags) {
+export function labels(c, plan, cam, flags) {
   const used = []
   const points = plan.cities.map((city) => cam.project(xyz(city)))
   const cities = [plan.legs[0].from, plan.legs.at(-1).to, ...plan.cities.slice(1)]
@@ -96,7 +115,7 @@ function labels(c, plan, cam, flags) {
     const { x, y, visible } = cam.project(xyz(city))
     if (!visible) continue
     c.font = '700 34px Barlow'
-    const name = displayName(city, plan)
+    const name = displayName(city)
     const w = 90 + Math.min(200, c.measureText(name).width)
     const offsets = [
       [0, -94],
@@ -109,6 +128,7 @@ function labels(c, plan, cam, flags) {
       [-w * 0.54, 32],
       [0, -174],
       [0, 113],
+      ...[-174, 113, -250, 189].flatMap((dy) => [0, -w * 0.65, w * 0.65].map((dx) => [dx, dy])),
     ]
     for (const [dx, dy] of offsets) {
       const left = Math.max(37, Math.min(1043 - w, x - w / 2 + dx))
@@ -117,7 +137,11 @@ function labels(c, plan, cam, flags) {
       if (
         points.some(
           (p) =>
-            p.visible && p.x >= left - 13 && p.x <= left + w + 13 && p.y >= top - 15 && p.y <= top + 76,
+            p.visible &&
+            p.x >= left - 13 &&
+            p.x <= left + w + 13 &&
+            p.y >= top - 15 &&
+            p.y <= top + 76,
         )
       )
         continue
@@ -142,8 +166,8 @@ function labels(c, plan, cam, flags) {
       used.push({ left, top, w })
       break
     }
-    if (used.length === 8) break
   }
+  return used
 }
 
 function recap(c, plan, cam, flags, u) {
@@ -157,7 +181,8 @@ function recap(c, plan, cam, flags, u) {
     word(c, title.slice(0, split).trim(), 540, 111, 89, cream, 930)
     word(c, title.slice(split).trim(), 540, 198, 89, cream, 930)
   } else word(c, title, 540, 165, 136, cream, 940)
-  if (plan.credit) word(c, productName + '  ·  FREE', 540, 248, 61, gold, 907, 'center', 'Barlow', 2)
+  if (plan.credit)
+    word(c, productName + '  ·  FREE', 540, 248, 61, gold, 907, 'center', 'Barlow', 2)
   else {
     star(c, 347, 231, 16, gold)
     star(c, 733, 231, 16, gold)
@@ -229,7 +254,7 @@ export async function renderer() {
       const key = zoom === 1 ? [leg.i, zoom, c.canvas.width].join('/') : null
       if (key && key === heldKey) c.drawImage(held, 0, 0, 1080, 1920)
       else {
-        earth(c, cam)
+        if (leg.km >= 200 || zoom) earth(c, cam)
         if (key) {
           held ??= document.createElement('canvas')
           held.width = c.canvas.width
@@ -250,11 +275,12 @@ export async function renderer() {
         const arrival = frame - leg.arrival
         const age = leg.i === 0 ? frame : arrival + 24
         if (age >= 0) {
-          if (last !== leg.to.id) {
-            last = leg.to.id
+          if (last !== leg.to) {
+            last = leg.to
             sticker = badge(leg.to, flags.get(leg.to.cc), 'airmail', photos.get(leg.to.id))
           }
-          const angle = (leg.i % 2 ? 1 : -1) * (0.08 + 0.021 * Math.cos(frame * 0.074) + leave * 0.14)
+          const angle =
+            (leg.i % 2 ? 1 : -1) * (0.08 + 0.021 * Math.cos(frame * 0.074) + leave * 0.14)
           const size = leg.i === 0 ? 0.79 : 0.76 * smooth((age + 1) / 4)
           press(c, sticker, 540, 477 - leave * 110, size, angle, Math.min(22, age))
           star(c, 202, 425, 28 + 7 * Math.sin(frame * 0.2))
@@ -275,6 +301,12 @@ export async function renderer() {
         caption(c, leg, plan, t)
       }
       c.restore()
+      if (zoom && plan.regionalDistance) {
+        c.save()
+        c.globalAlpha = smooth(zoom)
+        curtain(c, 0, 390, '#04162cc4', '#04162c00')
+        c.restore()
+      }
       if (zoom) recap(c, plan, cam, flags, zoom)
       c.restore()
     }

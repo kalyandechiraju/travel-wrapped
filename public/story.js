@@ -37,7 +37,7 @@ export function story(pairs, title) {
       visited.set(city.id, city)
       countries.add(city.cc)
     }
-    const height = mode === 'plane' ? Math.min(0.195, leg.angle * 0.239) : 0.00012
+    const height = mode === 'plane' ? Math.min(0.13, leg.angle * 0.16) : 0.00012
     return {
       ...leg,
       mode,
@@ -76,8 +76,25 @@ export function story(pairs, title) {
   // Increase lens length and standoff together for very wide itineraries.
   const spread = Math.min(...cities.map((c) => dot(xyz(c), focus)))
   const standoff = 1 / Math.max(0.07, Math.min(1 / 10, spread - 0.02))
+  // Frame regional trips in the same north-up projection as the final camera.
+  // For each point, solve the perspective projection for the distance needed
+  // to keep it inside the space between the heading and ticket.
+  let regionalDistance
+  if (spread > Math.cos(0.65) && Math.abs(focus[1]) < 0.999) {
+    const right = unit(cross([0, 1, 0], focus))
+    const up = cross(focus, right)
+    regionalDistance = 0.004
+    for (const leg of legs) {
+      for (let j = 0; j <= 32; j++) {
+        const p = position(leg, j / 32)
+        const extent = Math.max(Math.abs(dot(p, right)), Math.abs(dot(p, up)))
+        regionalDistance = Math.max(regionalDistance, dot(p, focus) - 1 + (extent * 1500) / 405)
+      }
+    }
+  }
   return {
     standoff,
+    regionalDistance,
     legs,
     cities,
     km,
@@ -169,6 +186,13 @@ export function pullback(plan, last, progress) {
   const ahead = cross(n, right)
   const forward = add(mul(n, -Math.cos(tilt)), mul(ahead, Math.sin(tilt)))
   const start = Math.hypot(...last.eye.map((x, i) => x - from[i]))
+  if (plan.regionalDistance) {
+    const distance = start * (plan.regionalDistance / start) ** u
+    return light(
+      camera(add(n, mul(forward, -distance)), forward, right, 1500, mix(last.cy, 827, u)),
+      mix(last.day, 0.99, u),
+    )
+  }
   // Couple the focal length and distance. Move out gently from city scale
   // and lengthen the lens towards the end without changing the apparent size.
   const scale = mix(1, (plan.standoff - 1) / 1.85, smooth((u - 0.27) / 0.73))

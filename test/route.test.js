@@ -64,7 +64,10 @@ test('a single short hop has finite coordinates and a positive distance', () => 
 })
 test('polar, antipodal, very long and short routes stay on or above the sphere', () => {
   const antipodes = arc({ lat: 90, lon: 0 }, { lat: -90, lon: 0 })
-  const legs = [antipodes, ...route('Longyearbyen → Tromso\nLondon > Sydney\nDelhi > New Delhi').legs]
+  const legs = [
+    antipodes,
+    ...route('Longyearbyen → Tromso\nLondon > Sydney\nDelhi > New Delhi').legs,
+  ]
   for (const leg of legs) {
     for (let i = 0; i <= 100; i++) {
       const v = leg.point(i / 100)
@@ -290,4 +293,82 @@ test('the closing globe fills the width without losing the sample arcs or puttin
       assert.ok(p.visible && p.x > 18 && p.x < 1062 && p.y > 270 && p.y < 1350)
     }
   }
+})
+
+test('regional recaps spread the actual stops across the frame and label them without overlaps', async () => {
+  const { labels } = await import('../public/film.js')
+  for (const text of [
+    'Amsterdam > The Hague | train',
+    'London > Paris > Brussels > Amsterdam > Berlin > Prague > Vienna > Budapest > Munich > Zurich | train',
+    'Seattle > San Francisco > Los Angeles > Las Vegas > Denver > Chicago > New York > Miami',
+    'Mumbai > Goa > Kochi > Chennai > Hyderabad > Jaipur > Delhi > Mumbai',
+  ]) {
+    const p = route(text)
+    const cam = pullback(p, shot(p.legs.at(-1), p.recap).cam, 1)
+    const points = p.cities.map((c) => cam.project(xyz(c)))
+    assert.ok(points.every((q) => q.visible && q.x > 100 && q.x < 980 && q.y > 375 && q.y < 1280))
+    assert.ok(Math.max(...points.map((q) => Math.hypot(q.x - 540, q.y - 827))) > 380)
+    const ctx = new Proxy(
+      { measureText: (s) => ({ width: s.length * 16 }) },
+      { get: (o, k) => o[k] || (() => {}) },
+    )
+    const boxes = labels(ctx, p, cam, new Map())
+    assert.equal(boxes.length, p.cities.length, text)
+    for (const a of boxes)
+      for (const b of boxes)
+        if (a !== b)
+          assert.ok(a.left + a.w < b.left || b.left + b.w < a.left || Math.abs(a.top - b.top) > 61)
+  }
+  assert.equal(route(demo).regionalDistance, undefined)
+})
+test('the opening explains the demo for 2.3 seconds, then clears without a second title', async () => {
+  const { header } = await import('../public/film.js')
+  const p = route(demo)
+  p.credit = true
+  const drawn = []
+  const ctx = {
+    canvas: { width: 1080 },
+    save() {},
+    restore() {},
+    fillText(s) {
+      if (this.globalAlpha) drawn.push([s, this.globalAlpha])
+    },
+  }
+  for (const f of [0, 32, 69, 77, 80]) {
+    ctx.globalAlpha = 1
+    header(ctx, p.legs[0], p, f)
+  }
+  assert.deepEqual(drawn, Array(3).fill(['Type your trips. Get this video.', 1]))
+  p.credit = false
+  ctx.globalAlpha = 1
+  header(ctx, p.legs[0], p, 1)
+  assert.equal(drawn.at(-1)[0], 'SEOUL   →   TOKYO')
+})
+test('the lower arcs lift off the surface without changing flight times', () => {
+  const p = route(demo)
+  for (const leg of p.legs.slice(0, 5)) {
+    const height = Math.hypot(...position(leg, 0.5)) - 1
+    assert.ok(Math.abs(height / Math.min(0.195, leg.angle * 0.239) - 2 / 3) < 0.004)
+  }
+})
+test('the short route fills the screen with an opaque schematic and never projects false map points', async () => {
+  const { tracks } = await import('../public/routes.js')
+  const p = route('Amsterdam > The Hague | train')
+  const marks = []
+  const c = new Proxy(
+    {
+      canvas: { width: 1080 },
+      roundRect(...args) {
+        marks.push([this.fillStyle, ...args])
+      },
+      fillText(s) {
+        marks.push(s)
+      },
+    },
+    { get: (o, k) => o[k] || (() => {}) },
+  )
+  tracks(c, p, {}, p.legs[0], 1, 50, 0)
+  assert.deepEqual(marks[0], ['#164869', 0, 0, 1080, 1920, 0])
+  assert.ok(marks.includes('NOT TO SCALE'))
+  assert.ok(p.km > 51 && p.km < 53)
 })

@@ -67,9 +67,17 @@ export function marker(c, p, r, color) {
   dot(c, p.x, p.y, r * 0.32, cream)
 }
 // Tiny city pairs would occupy only a few pixels at globe scale.
-function inset(c, leg, t, zoom) {
+function inset(c, leg, t) {
   c.save()
-  c.globalAlpha = 1 - smooth(zoom * 7)
+  // The diagram is fully opaque. Never paint invented endpoints on geography.
+  box(c, 0, 0, 1080, 1920, 0, '#164869')
+  box(c, 55, 841, 970, 600, 48, ink)
+  for (const [city, x, y] of [
+    [leg.from, 252, 1370],
+    [leg.to, 818, 975],
+  ]) {
+    word(c, city.label || city.city, x, y, 56, cream, 358, 'center', 'Barlow')
+  }
   const point = (u) => ({ x: 217 + 646 * u, y: 1268 - 205 * u, visible: true })
   const p = point(t)
   c.lineCap = 'round'
@@ -87,27 +95,34 @@ function inset(c, leg, t, zoom) {
   }
   marker(c, point(0), 31, ink)
   marker(c, point(1), 41, '#e74723')
-  box(c, 324, 1375, 432, 64, 30, '#061931db')
-  word(c, 'NOT TO SCALE', 540, 1421, 38, cream, 630, 'center', 'Barlow', 5)
+  box(c, 324, 866, 432, 64, 30, '#061931db')
+  word(c, 'NOT TO SCALE', 540, 912, 38, cream, 630, 'center', 'Barlow', 5)
 
   vehicle(c, leg.mode, p.x, p.y, Math.atan2(646, 205), 146 * smooth((1 - t) / 0.07))
   c.restore()
 }
 export function tracks(c, plan, cam, leg, t, frame, zoom) {
+  if (leg.km < 200 && zoom === 0) return inset(c, leg, t)
+  // Keep old tracks, their shadows and their markers below the header.
+  c.save()
+  if (zoom === 0) {
+    c.beginPath()
+    c.rect(0, 254, 1080, 1666)
+    c.clip()
+  }
   for (const prev of plan.legs) {
     if (prev === leg) break
     line(c, cam, prev, 1, false, zoom)
   }
-  if (leg.km < 200 && zoom < 0.15) {
-    inset(c, leg, t, zoom)
-    if (zoom === 0) return
-  }
+  c.restore()
   if (t < 1) line(c, cam, leg, t, true, zoom)
   if (t > 0) line(c, cam, leg, t, false, zoom)
   for (const prev of plan.legs) {
     if (prev === leg) break
-    marker(c, cam.project(prev.point(0)), 9 - zoom * 2, prev.color)
-    marker(c, cam.project(prev.point(1)), 9 - zoom * 2, prev.color)
+    for (const end of [0, 1]) {
+      const p = cam.project(prev.point(end))
+      if (zoom || p.y > 267) marker(c, p, 9 - zoom * 2, prev.color)
+    }
   }
   const dest = cam.project(leg.point(1)),
     origin = cam.project(leg.point(0))
