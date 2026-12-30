@@ -372,3 +372,38 @@ test('the short route fills the screen with an opaque schematic and never projec
   assert.ok(marks.includes('NOT TO SCALE'))
   assert.ok(p.km > 51 && p.km < 53)
 })
+
+test('the route header excludes older paths before the recap', async () => {
+  const { tracks } = await import('../public/routes.js')
+  const p = route(demo),
+    leg = p.legs[1]
+  const { cam } = shot(leg, leg.arrival)
+  const calls = []
+  const c = new Proxy(
+    {
+      canvas: { width: 1080 },
+      rect(...args) {
+        calls.push(args)
+      },
+      clip() {
+        calls.push('clip')
+      },
+      stroke() {
+        calls.push('stroke')
+      },
+    },
+    { get: (o, k) => o[k] || (() => {}) },
+  )
+  const original = globalThis.Path2D
+  try {
+    globalThis.Path2D = class {
+      moveTo() {}
+      lineTo() {}
+    }
+    tracks(c, p, cam, leg, 1, leg.arrival, 0)
+    assert.deepEqual(calls.slice(0, 3), [[0, 254, 1080, 1666], 'clip', 'stroke'])
+  } finally {
+    if (original) globalThis.Path2D = original
+    else delete globalThis.Path2D
+  }
+})

@@ -15,7 +15,8 @@ const trip = $('trip'),
   play = $('play'),
   seek = $('seek')
 const preview = $('preview').getContext('2d', { alpha: false })
-const clock = (f) => Math.floor(f / fps / 60) + ':' + String(Math.floor(f / fps) % 60).padStart(2, '0')
+const clock = (f) =>
+  Math.floor(f / fps / 60) + ':' + String(Math.floor(f / fps) % 60).padStart(2, '0')
 $('brand').textContent = document.title = productName
 let prepare,
   find,
@@ -135,14 +136,18 @@ function review(pairs, plan) {
       } else {
         ambiguous++
         const select = document.createElement('select')
-        select.setAttribute('aria-label', 'Leg ' + (i + 1) + ' ' + side)
+        select.dataset.typed = pair.raw[j]
+        select.setAttribute('aria-label', 'Leg ' + (i + 1) + ' ' + side + ' · ' + pair.raw[j])
         options.forEach((city, k) => select.add(new Option(key(city) + ' · ' + city.id, k)))
         select.onchange = () => {
           trip.value = selectPlace(pairs, i, j, options[select.value])
           clearExample()
           refresh()
         }
-        row.append(select)
+        const choice = document.createElement('label')
+        choice.textContent = 'Auto-selected for “' + pair.raw[j] + '”'
+        choice.append(select)
+        row.append(choice)
       }
     }
     const note = document.createElement('small')
@@ -168,7 +173,7 @@ function review(pairs, plan) {
     (pairs.length === 1 ? ' leg' : ' legs') +
     ' · ' +
     kilometres(plan.km) +
-    (ambiguous ? ' · Check names' : '')
+    (ambiguous ? ' · Check automatic choices' : '')
   $('review').hidden = false
   if (ambiguous) $('review').open = true
 }

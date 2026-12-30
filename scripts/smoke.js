@@ -40,6 +40,15 @@ await withEditor(async (page) => {
     await page.evaluate(async () => (await (await import('/main.js')).getFilm()).plan.title),
     'My travels',
   )
+  assert.match(await e('#choices').textContent(), /Auto-selected for “Goa”/)
+  await edit(page, 'Boston > Portland > Bangor', 'New England')
+  assert.match(
+    await e('#choices select[data-typed="Portland"] option:checked').first().textContent(),
+    /US-ME/,
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert.ok(await page.evaluate(() => document.body.scrollWidth <= 390))
+  await page.setViewportSize({ width: 1440, height: 960 })
   await e('#demo').click()
   await ready()
   assert.equal(await e('#credit').isChecked(), true)

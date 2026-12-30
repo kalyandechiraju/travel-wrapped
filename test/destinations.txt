@@ -1,0 +1,134 @@
+IN Mumbai|New Delhi|Delhi|Bengaluru|Bangalore|Calcutta|Kolkata|Chennai|Hyderabad|Pune|Ahmedabad|Lucknow|Surat|Kanpur|Indore|Bhopal|Nagpur|Visakhapatnam|Vizag|Patna|Guwahati|Bhubaneswar|Raipur|Ranchi|Dehradun|Chandigarh|Amritsar|Ludhiana|Jalandhar|Gurugram|Noida|Agra|Varanasi|Mathura|Vrindavan|Ayodhya|Prayagraj|Allahabad|Jaipur|Udaipur|Jodhpur|Jaisalmer|Bikaner|Pushkar|Ajmer|Mount Abu|Kota|Chittorgarh|Bundi|Rishikesh|Haridwar|Mussoorie|Nainital|Almora|Ranikhet|Kedarnath|Badrinath|Joshimath|Shimla|Manali|Kullu|Kasol|Dharamshala|Dalhousie|Kasauli|Spiti|Leh|Ladakh|Srinagar|Gulmarg|Pahalgam|Sonamarg|Jammu|Katra|Darjeeling|Kalimpong|Siliguri|Gangtok|Pelling|Shillong|Cherrapunji|Tawang|Itanagar|Imphal|Aizawl|Kohima|Agartala|Puri|Konark|Cuttack|Digha|Gaya|Bodh Gaya|Khajuraho|Orchha|Gwalior|Ujjain|Jabalpur|Pachmarhi|Vadodara|Bhuj|Rajkot|Dwarka|Somnath|Diu|Nashik|Shirdi|Aurangabad|Lonavala|Mahabaleshwar|Matheran|Alibag|Kolhapur|Goa|Panaji|Panjim|Margao|Calangute|Candolim|Anjuna|Mapusa|Gokarna|Hampi|Badami|Mysore|Mysuru|Mangalore|Mangaluru|Udupi|Coorg|Madikeri|Chikmagalur|Hassan|Belgaum|Kochi|Cochin|Munnar|Alleppey|Alappuzha|Kumarakom|Thekkady|Wayanad|Varkala|Kovalam|Kozhikode|Kannur|Thrissur|Thiruvananthapuram|Trivandrum|Kollam|Ooty|Coonoor|Kodaikanal|Madurai|Rameswaram|Kanyakumari|Coimbatore|Pondicherry|Puducherry|Mahabalipuram|Thanjavur|Trichy|Tirupati|Vijayawada|Warangal|Port Blair|Andaman Islands|Lakshadweep
+JP Tokyo|Kyoto|Osaka|Nara|Hakone|Sapporo|Hokkaido|Okinawa|Hiroshima|Nagasaki|Yokohama|Kanazawa|Takayama|Kobe|Nagoya|Fukuoka|Kamakura|Nikko|Matsumoto|Fujikawaguchiko|Kawaguchiko|Niseko|Kagoshima
+KR Seoul|Busan|Jeju|Incheon|Daegu|Gyeongju
+CN Beijing|Shanghai|Guangzhou|Shenzhen|Chengdu|Xi'an|Guilin|Hangzhou|Suzhou|Kunming|Chongqing|Lhasa|Harbin|Sanya|Zhangjiajie|Yangshuo
+TW Taipei|Kaohsiung|Tainan
+HK Hong Kong
+MO Macau
+SG Singapore
+ID Bali|Ubud|Kuta|Jakarta|Lombok|Yogyakarta|Surabaya|Bandung|Komodo|Denpasar|Seminyak|Canggu|Nusa Penida|Gili Trawangan
+TH Bangkok|Phuket|Krabi|Chiang Mai|Chiang Rai|Koh Samui|Koh Phi Phi|Koh Tao|Koh Phangan|Pattaya|Hua Hin|Pai|Ayutthaya
+MY Kuala Lumpur|Penang|Langkawi|Malacca|Kota Kinabalu|Johor Bahru|Ipoh|Genting Highlands
+VN Hanoi|Ho Chi Minh City|Saigon|Sapa|Da Nang|Hue|Hoi An|Nha Trang|Ha Long Bay|Phu Quoc|Da Lat|Ninh Binh
+PH Manila|Boracay|Cebu|Palawan|El Nido|Coron|Bohol|Siargao|Davao
+KH Siem Reap|Phnom Penh|Angkor Wat
+LA Luang Prabang|Vientiane
+MM Yangon|Bagan|Mandalay
+BN Brunei
+NP Kathmandu|Pokhara|Bhaktapur|Lumbini|Lukla
+BT Bhutan|Thimphu|Paro
+LK Colombo|Kandy|Galle|Ella|Mirissa|Sigiriya|Nuwara Eliya
+MV Maldives|Malé|Maafushi
+PK Lahore|Karachi|Islamabad|Peshawar|Multan|Skardu
+BD Dhaka|Chittagong|Cox's Bazar
+MN Ulaanbaatar
+UZ Tashkent|Samarkand|Bukhara|Khiva
+KZ Almaty|Astana
+KG Bishkek
+AE Dubai|Abu Dhabi|Sharjah|Ras Al Khaimah
+SA Mecca|Medina|Jeddah|Riyadh|AlUla
+OM Muscat|Salalah|Nizwa
+QA Doha|Qatar
+BH Bahrain|Manama
+KW Kuwait City
+JO Amman|Petra|Wadi Rum|Aqaba
+IL Tel Aviv|Haifa
+PS Bethlehem
+LB Beirut
+IR Tehran|Shiraz|Isfahan
+GE Tbilisi|Batumi|Kutaisi
+AM Yerevan
+AZ Baku
+TR Istanbul|Antalya|Ankara|Izmir|Cappadocia|Göreme|Bodrum|Pamukkale|Fethiye|Kusadasi
+CY Cyprus|Paphos|Larnaca|Limassol
+GR Athens|Santorini|Fira|Oia|Mykonos|Crete|Rhodes|Corfu|Naxos|Paros|Zakynthos|Thessaloniki|Chania|Heraklion|Delphi|Meteora|Milos
+IT Rome|Milan|Florence|Venice|Naples|Pisa|Bologna|Verona|Genoa|Turin|Palermo|Sicily|Sardinia|Amalfi|Positano|Sorrento|Capri|Taormina|Matera|Como|Lake Como|Bellagio|Cinque Terre|Riomaggiore|Monterosso al Mare|Siena|Assisi|San Gimignano|Bari|Catania|Pompeii|Ravello|Portofino|Cortina d'Ampezzo|Lucca|Alberobello
+VA Vatican City
+SM San Marino
+MT Malta|Valletta|Gozo
+ES Barcelona|Madrid|Seville|Valencia|Granada|Malaga|Toledo|Ibiza|Mallorca|Majorca|Menorca|Tenerife|Gran Canaria|Lanzarote|Bilbao|San Sebastian|Marbella|Ronda|Alicante|Cadiz|Cordoba|Santiago de Compostela|Girona|Segovia|Salamanca
+PT Lisbon|Porto|Sintra|Fatima|Faro|Madeira|Azores|Funchal|Cascais|Coimbra|Albufeira|Braga
+FR Paris|Nice|Cannes|Marseille|Lyon|Bordeaux|Strasbourg|Colmar|Chamonix|Annecy|Avignon|Toulouse|Nantes|Lille|Versailles|Mont Saint Michel|Saint Tropez|Corsica|Reims|Biarritz|Rouen|Dijon|Carcassonne
+MC Monaco|Monte Carlo
+AD Andorra
+DE Berlin|Munich|Hamburg|Frankfurt|Cologne|Dresden|Stuttgart|Nuremberg|Dusseldorf|Heidelberg|Leipzig|Freiburg|Bonn|Bremen|Rothenburg ob der Tauber|Fussen|Garmisch-Partenkirchen
+CH Zurich|Geneva|Basel|Bern|Lucerne|Interlaken|Grindelwald|Lauterbrunnen|Zermatt|Montreux|Lausanne|Lugano|St Moritz|Davos|Wengen|Engelberg
+AT Vienna|Salzburg|Hallstatt|Innsbruck|Graz|Linz|Zell am See
+LI Liechtenstein|Vaduz
+NL Amsterdam|The Hague|Rotterdam|Utrecht|Delft|Eindhoven|Maastricht|Giethoorn
+BE Brussels|Bruges|Antwerp|Ghent|Leuven
+LU Luxembourg
+GB London|Edinburgh|Manchester|Glasgow|Liverpool|Bath|Oxford|Cambridge|Brighton|York|Birmingham|Bristol|Cardiff|Belfast|Inverness|Aberdeen|Leeds|Stonehenge|Isle of Skye|Windermere|Stratford-upon-Avon
+IE Dublin|Galway|Cork|Killarney|Limerick
+IS Reykjavik|Vik|Akureyri|Iceland
+DK Copenhagen|Aarhus|Odense
+NO Oslo|Bergen|Tromso|Stavanger|Trondheim|Lofoten|Geiranger|Flam
+SE Stockholm|Gothenburg|Malmo|Kiruna
+FI Helsinki|Rovaniemi|Turku|Tampere
+EE Tallinn
+LV Riga
+LT Vilnius
+PL Warsaw|Krakow|Gdansk|Wroclaw|Poznan|Zakopane
+CZ Prague|Český Krumlov|Brno|Karlovy Vary
+HU Budapest|Debrecen
+SK Bratislava
+SI Ljubljana|Bled|Piran
+HR Dubrovnik|Split|Zagreb|Hvar|Zadar|Rovinj
+BA Sarajevo|Mostar
+RS Belgrade|Novi Sad
+ME Kotor|Budva|Montenegro
+AL Tirana|Saranda
+MK Skopje|Ohrid
+RO Bucharest|Brasov|Sibiu
+BG Sofia|Plovdiv|Varna
+RU Moscow|St Petersburg|Kazan|Sochi
+UA Kyiv|Lviv
+EG Cairo|Giza|Luxor|Aswan|Alexandria|Sharm El Sheikh|Hurghada
+MA Marrakech|Casablanca|Fez|Chefchaouen|Rabat|Tangier|Agadir|Essaouira
+TN Tunis|Sousse
+KE Nairobi|Mombasa|Masai Mara
+TZ Zanzibar|Arusha|Dar es Salaam|Serengeti
+UG Kampala|Entebbe
+RW Kigali
+ET Addis Ababa
+GH Accra
+NG Lagos|Abuja
+SN Dakar
+NA Windhoek|Swakopmund
+BW Maun|Gaborone
+ZW Victoria Falls|Harare
+ZM Lusaka
+ZA Cape Town|Johannesburg|Durban|Pretoria|Stellenbosch|Knysna|Port Elizabeth
+MU Mauritius|Port Louis
+SC Seychelles
+MG Antananarivo
+CA Toronto|Montreal|Vancouver|Victoria|Ottawa|Quebec City|Calgary|Edmonton|Winnipeg|Halifax|Banff|Jasper|Whistler|Niagara Falls|Kelowna|Yellowknife
+US New York|Los Angeles|San Francisco|Boston|Chicago|Miami|Seattle|Las Vegas|Washington DC|Orlando|Atlanta|San Diego|Austin|Houston|Dallas|Denver|Portland|Phoenix|Philadelphia|Baltimore|New Orleans|Nashville|San Antonio|San Jose|San Juan Capistrano|Detroit|Minneapolis|Charleston|Savannah|Honolulu|Hawaii|Maui|Kauai|Oahu|Hilo|Kona|Anchorage|Aspen|Vail|Telluride|Jackson Hole|Salt Lake City|Key West|Santa Monica|Santa Barbara|Palm Springs|San Luis Obispo|Monterey|Napa|Sedona|Flagstaff|Grand Canyon|Yosemite|Yellowstone|Lake Tahoe|South Lake Tahoe|Boulder|Memphis|Tampa|Fort Lauderdale
+MX Mexico City|Cancun|Tulum|Playa del Carmen|Cozumel|Guadalajara|Oaxaca|Puerto Vallarta|Cabo San Lucas|Merida
+CR La Fortuna|Monteverde|Tamarindo
+CU Havana|Varadero
+PA Panama City
+GT Antigua Guatemala
+BZ Belize City
+JM Jamaica|Kingston|Montego Bay
+BS Bahamas|Nassau
+AW Aruba
+BB Barbados
+DO Punta Cana|Santo Domingo
+PR San Juan
+LC Saint Lucia
+BR Rio de Janeiro|Sao Paulo|Salvador|Brasilia|Manaus|Recife|Florianopolis|Curitiba
+AR Buenos Aires|Ushuaia|Mendoza|Bariloche|El Calafate
+CL Santiago|Valparaiso|San Pedro de Atacama|Easter Island
+PE Lima|Cusco|Machu Picchu|Arequipa|Puno|Ollantaytambo
+BO La Paz|Uyuni|Sucre
+CO Bogota|Medellin|Cartagena|Cali
+EC Quito|Guayaquil|Galapagos
+UY Montevideo
+AU Sydney|Melbourne|Brisbane|Perth|Adelaide|Canberra|Gold Coast|Cairns|Darwin|Hobart|Byron Bay|Tasmania|Uluru|Alice Springs|Port Douglas|Noosa|Bondi Beach|Fremantle
+NZ Auckland|Wellington|Christchurch|Queenstown|Rotorua|Wanaka|Taupo|Dunedin|Milford Sound
+FJ Fiji|Nadi|Suva
+PF Bora Bora|Tahiti|Moorea|Papeete
+WS Samoa|Apia
+VU Vanuatu
+TO Tonga

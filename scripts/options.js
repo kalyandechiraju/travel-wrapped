@@ -12,3 +12,7 @@ export function options(args) {
   if (title.length > 32) throw Error('Keep the film title to 32 characters or fewer.')
   return { input, file, title, silent: flags.has('--silent'), credit: flags.has('--credit') }
 }
+
+export function choiceMessage({ typed, chosen, alternatives }) {
+  return '“' + typed + '” → ' + chosen + '. Alternatives: ' + alternatives.join(' / ')
+}

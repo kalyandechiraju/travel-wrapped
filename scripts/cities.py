@@ -1,4 +1,7 @@
-"""Build the offline index from the GeoNames cities15000 and cities500 dumps."""
+"""Build the offline index from GeoNames city dumps and selected country records."""
+from collections import defaultdict
+from pathlib import Path
+import csv
 import json
 import sys
 import unicodedata
@@ -33,6 +36,16 @@ def variants(row):
             known.add(key)
 
 
+preferred = defaultdict(list)
+countries = {}
+with Path(__file__).with_name('destinations.tsv').open(encoding='utf8') as source:
+    for place in csv.DictReader(source, delimiter='\t'):
+        ident = place['geonameid']
+        preferred[ident].append(place['name'])
+        countries[ident] = place['country']
+        extra.add(int(ident))
+
+
 def records(path, size):
     with zipfile.ZipFile(path) as source:
         for line in source.open('cities%d.txt' % size):
@@ -46,11 +59,29 @@ def records(path, size):
 rows = {r[0]: r for r in records(sys.argv[1], 15000)}
 for row in records(sys.argv[2], 500):
     rows.setdefault(row[0], row)
-cities = [[r[1], r[8], r[10], float(r[4]), float(r[5]), int(r[0]),
-           r[2] if r[2] != r[1] else '', *variants(r)]
-          for r in sorted(rows.values(), key=lambda r: -int(r[14]))]
+# Some islands, villages and landmarks have no entry in the city dumps.
+# Read just the requested records from GeoNames' two-letter country files.
+missing = countries.keys() - rows.keys()
+directory = Path(sys.argv[3])
+for cc in sorted({countries[i] for i in missing}):
+    with zipfile.ZipFile(directory / (cc + '.zip')) as source:
+        for line in source.open(cc + '.txt'):
+            ident = line.split(b'\t', 1)[0].decode()
+            if ident in missing:
+                rows[ident] = line.decode().split('\t')
+for ident, cc in countries.items():
+    if ident not in rows or rows[ident][8] != cc:
+        raise ValueError(f'Check GeoNames record {ident} in {cc}')
+
+cities = []
+for r in sorted(rows.values(), key=lambda r: -int(r[14])):
+    city = [r[1], r[8], r[10], float(r[4]), float(r[5]), int(r[0]),
+            r[2] if r[2] != r[1] else '', *variants(r)]
+    if r[0] in preferred:
+        city.append({'prefer': preferred[r[0]]})
+    cities.append(city)
 with open('public/assets/cities.json', 'w', encoding='utf8') as dest:
     # One place per line keeps data updates reviewable.
     dest.write('[\n' + ',\n'.join(json.dumps(c, ensure_ascii=False, separators=(',', ':'))
                                  for c in cities) + '\n]\n')
-print(len(cities), 'places and', sum(len(c) - 7 for c in cities), 'alternate names')
+print(len(cities), 'places and', sum(len(c) - 7 for c in cities) - len(preferred), 'alternate names')

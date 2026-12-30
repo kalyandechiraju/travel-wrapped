@@ -1,3 +1,4 @@
+import { dot, xyz } from './geo.js'
 import { exact } from './places.js'
 import { story } from './story.js'
 
@@ -19,16 +20,18 @@ export { cityIndex, key, exact } from './places.js'
 const modePattern = Object.keys(modes).join('|')
 const prefix = new RegExp('^(' + modePattern + ')(?:\\s*[:|,]\\s*|\\s+)', 'i')
 const suffix = new RegExp('(?:\\s+by\\s+|\\s*[,|(]\\s*|\\s+)(' + modePattern + ')\\)?$', 'i')
+const datePattern =
+  '(?:\\d{4}[-/.]\\d{1,2}[-/.]\\d{1,2}|\\d{1,2}[-/.]\\d{1,2}[-/.]\\d{4}|\\d{1,2}\\s+(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\\s+\\d{4})'
+const leadingDate = new RegExp('^"?' + datePattern + '"?(?:\\s*[:,;–—-]\\s*|\\s+)', 'i')
+const trailingDate = new RegExp('[,;\\t]\\s*"?' + datePattern + '"?$', 'i')
 function clean(raw) {
   return raw
-    .trim()
-    .replace(/^(?:[-*•]+|\d+[.)])\s*/, '')
-    .replace(
-      /^"?(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})"?(?:\s*[:,–—-]\s*|\s+)/,
-      '',
-    )
     .replace(/\s+#.*$/, '')
     .replace(/\ufe0f/g, '')
+    .trim()
+    .replace(/^(?:[-*•]+|\d+[.)](?!\d))\s*/, '')
+    .replace(leadingDate, '')
+    .replace(trailingDate, '')
     .trim()
 }
 function fields(line) {
@@ -45,7 +48,7 @@ function fields(line) {
   }
 }
 const header =
-  /^(?:(?:date|day)[,\t;]\s*)?(?:from|origin|departure)\s*[,\t;]\s*(?:to|destination|arrival)(?:\s*[,\t;]\s*(?:mode|transport|type))?$|^(?:cities|city|stops?|places?)$/i
+  /^(?:(?:date|day)[,\t;]\s*)?(?:from|origin|departure)\s*[,\t;]\s*(?:to|destination|arrival)(?:\s*[,\t;]\s*(?:mode|transport|type))?(?:\s*[,\t;]\s*(?:date|day))?$|^(?:cities|city|stops?|places?)$/i
 function readLine(line, find, csv) {
   let mode
   function use(m) {
@@ -78,7 +81,13 @@ function readLine(line, find, csv) {
   if (places.length === 1) {
     const parts = fields(route)
     if (parts.length > 2 && Object.hasOwn(modes, parts.at(-1).toLowerCase())) use(parts.pop())
-    if (!csv && !route.includes('"') && parts.length === 2 && find.isQualifier?.(parts[1])) {
+    if (
+      !csv &&
+      !route.includes('"') &&
+      parts.length >= 2 &&
+      parts.length <= 3 &&
+      parts.slice(1).every((s) => find.isQualifier?.(s))
+    ) {
       places = [parts.join(', ')]
     } else places = parts
   } else places = places.map((s) => (s.includes('"') ? fields(s).join(', ') : s))
@@ -89,6 +98,28 @@ function readLine(line, find, csv) {
   }
   return { places, mode: mode || 'plane' }
 }
+// A nearby namesake wins only with a strong local signal. Do not turn a
+// long-haul trip into a search for the nearest spelling on the continent.
+function nearby(options, neighbors) {
+  if (options.length < 2) return
+  const distance = (a, b) => 6371 * Math.acos(Math.max(-1, Math.min(1, dot(xyz(a), xyz(b)))))
+  const score = (city) => neighbors.map((n) => distance(city, n)).reduce((a, b) => a + b, 0)
+  let best = options[0],
+    limit = score(best) * 0.55
+  for (const city of options.slice(1)) {
+    // A translated or historical alias alone is weak evidence of a local stop.
+    if (!city.direct) continue
+    if (!neighbors.some((n) => distance(city, n) < 500) || neighbors.some((n) => n.id === city.id))
+      continue
+    const cost = score(city)
+    if (cost < limit) {
+      best = city
+      limit = cost
+    }
+  }
+  if (best !== options[0]) options.unshift(...options.splice(options.indexOf(best), 1))
+}
+
 export const limit = 60
 export function parse(text, find, title = 'My travels') {
   const pairs = [],
@@ -123,28 +154,44 @@ export function parse(text, find, title = 'My travels') {
     for (let i = lines.length - 1; i > 0; i--) lines[i].places.unshift(lines[i - 1].places[0])
     lines.shift()
   }
+  let previous
   for (const { places, mode, number } of lines) {
     try {
       if (places.length < 2) throw Error('Add a destination or put one city on each line.')
-      const choices = places.map(find)
+      const choices = places.map((name) => find(name))
+      // Share a connected stop across lines. Independent pairs stay independent.
+      if (previous?.name === places[0]) choices[0] = previous.options
       for (let j = 1; j < choices.length; j++) {
-        const from = choices[j - 1][0],
-          to = choices[j][0]
-        if (from.id === to.id || (from.lat === to.lat && from.lon === to.lon))
-          throw Error('These stops coincide. Choose different places.')
         pairs.push({
-          from,
-          to,
           mode,
           raw: [places[j - 1], places[j]],
           options: [choices[j - 1], choices[j]],
           line: number,
         })
       }
+      previous = { name: places.at(-1), options: choices.at(-1) }
     } catch (e) {
       errors.push('Line ' + number + ' · ' + e.message)
     }
     if (errors.length === 5) break
+  }
+  const stops = new Map()
+  for (const { options } of pairs) {
+    for (const side of [0, 1]) {
+      const list = options[side]
+      if (!stops.has(list)) stops.set(list, [])
+      stops.get(list).push(options[1 - side][0])
+    }
+  }
+  for (const [options, neighbors] of stops) nearby(options, neighbors)
+  for (const pair of pairs) {
+    pair.from = pair.options[0][0]
+    pair.to = pair.options[1][0]
+    if (
+      pair.from.id === pair.to.id ||
+      (pair.from.lat === pair.to.lat && pair.from.lon === pair.to.lon)
+    )
+      errors.push('Line ' + pair.line + ' · These stops coincide. Choose different places.')
   }
   if (!pairs.length && !errors.length) errors.push('Add a trip to begin. Try Seoul > Tokyo.')
   return errors.length
@@ -153,7 +200,9 @@ export function parse(text, find, title = 'My travels') {
 }
 export function canonical(pairs) {
   return pairs
-    .map((p) => (p.raw?.[0] ?? exact(p.from)) + ' > ' + (p.raw?.[1] ?? exact(p.to)) + ' | ' + p.mode)
+    .map(
+      (p) => (p.raw?.[0] ?? exact(p.from)) + ' > ' + (p.raw?.[1] ?? exact(p.to)) + ' | ' + p.mode,
+    )
     .join('\n')
 }
 

@@ -1,0 +1,427 @@
+country	geonameid	name
+IN	1261481	New Delhi
+IN	1273294	Delhi
+IN	1277333	Bangalore
+IN	1275004	Calcutta
+IN	1269843	Hyderabad
+IN	1255364	Surat
+IN	1253102	Visakhapatnam
+IN	1253102	Vizag
+IN	1258980	Raipur
+IN	1253079	Vrindavan
+IN	1278994	Allahabad
+IN	1253986	Udaipur
+IN	1268865	Jodhpur
+IN	1279396	Mount Abu
+IN	1266049	Kota
+IN	1275103	Bundi
+IN	1258128	Rishikesh
+IN	1262117	Nainital
+IN	1258455	Ranikhet
+IN	1267345	Kedarnath
+IN	1278010	Badrinath
+IN	1268814	Joshimath
+IN	1263967	Manali
+IN	1265709	Kullu
+IN	1267561	Kasol
+IN	1272832	Dharamshala
+IN	1273648	Dalhousie
+IN	1267605	Kasauli
+IN	1255660	Spiti
+IN	12096464	Ladakh
+IN	1255634	Srinagar
+IN	1260880	Pahalgam
+IN	1255793	Sonamarg
+IN	1267448	Katra
+IN	1273467	Darjeeling
+IN	1268403	Kalimpong
+IN	7114402	Pelling
+IN	1274406	Cherrapunji
+IN	1254832	Tawang
+IN	1266220	Konark
+IN	1272625	Digha
+IN	1271439	Gaya
+IN	1267154	Khajuraho
+IN	1261033	Orchha
+IN	1260962	Pachmarhi
+IN	1258847	Rajkot
+IN	1272140	Dwarka
+IN	1255818	Somnath
+IN	1278149	Aurangabad
+IN	1264793	Lonavala
+IN	1264491	Mahabaleshwar
+IN	1263370	Matheran
+IN	1279027	Alibag
+IN	1266285	Kolhapur
+IN	1260607	Goa
+IN	1260607	Panaji
+IN	1260607	Panjim
+IN	1264588	Margao
+IN	1274989	Candolim
+IN	1278566	Anjuna
+IN	1278017	Badami
+IN	1262321	Mysore
+IN	1263780	Mangalore
+IN	1266426	Coorg
+IN	1274220	Chikmagalur
+IN	1276533	Belgaum
+IN	1273874	Kochi
+IN	1273874	Cochin
+IN	1278985	Alleppey
+IN	1265698	Kumarakom
+IN	1254615	Thekkady
+IN	6951502	Wayanad
+IN	1265896	Kovalam
+IN	1254163	Trivandrum
+IN	1266425	Kodaikanal
+IN	1258698	Rameswaram
+IN	1268008	Kanyakumari
+IN	1259425	Pondicherry
+IN	1254388	Trichy
+IN	1278646	Andaman Islands
+IN	1265207	Lakshadweep
+JP	1855612	Nara
+JP	1863357	Hakone
+JP	2130038	Hokkaido
+JP	1862415	Hiroshima
+JP	1855395	Nikko
+JP	1859727	Kawaguchiko
+JP	2128934	Niseko
+KR	1846266	Jeju
+CN	1790630	Xi'an
+CN	1886760	Suzhou
+TW	1668355	Tainan
+MO	1821274	Macau
+ID	1645528	Bali
+ID	1639002	Kuta
+ID	7869837	Lombok
+ID	1650357	Bandung
+ID	1639693	Komodo
+ID	6693818	Seminyak
+ID	7302529	Canggu
+ID	1631470	Nusa Penida
+ID	7838713	Gili Trawangan
+TH	1154689	Koh Samui
+TH	1151399	Koh Phi Phi
+TH	6698659	Koh Tao
+TH	6698658	Koh Phangan
+TH	1151601	Pai
+TH	1607532	Ayutthaya
+MY	1735106	Penang
+MY	1222396	Langkawi
+MY	1735132	Genting Highlands
+VN	1566083	Saigon
+VN	1568043	Sapa
+VN	1580240	Hue
+VN	1581250	Ha Long Bay
+VN	8531735	Phu Quoc
+VN	1584071	Da Lat
+VN	1571968	Ninh Binh
+PH	7302402	Boracay
+PH	1717512	Cebu
+PH	1696180	Palawan
+PH	1716834	Coron
+PH	1724399	Bohol
+PH	1686882	Siargao
+KH	1831948	Angkor Wat
+MM	1302638	Bagan
+BN	1820906	Brunei
+NP	1283617	Bhaktapur
+NP	12095978	Lumbini
+NP	1283113	Lukla
+BT	1252634	Bhutan
+BT	1252490	Paro
+LK	1248991	Colombo
+LK	1241622	Kandy
+LK	1246294	Galle
+LK	1247148	Ella
+LK	11979654	Mirissa
+LK	1228051	Sigiriya
+MV	1282028	Maldives
+MV	1282027	Malé
+MV	11777962	Maafushi
+PK	1176615	Islamabad
+BD	1185241	Dhaka
+BD	1205733	Chittagong
+BD	1336134	Cox's Bazar
+MN	2028462	Ulaanbaatar
+UZ	1216265	Samarkand
+UZ	1513604	Khiva
+SA	104515	Mecca
+SA	109223	Medina
+SA	108841	AlUla
+OM	286621	Salalah
+OM	286987	Nizwa
+QA	289688	Qatar
+BH	290291	Bahrain
+JO	250745	Petra
+JO	7874148	Wadi Rum
+PS	284315	Bethlehem
+IR	112931	Tehran
+TR	311046	Izmir
+TR	313947	Cappadocia
+TR	313947	Göreme
+TR	302903	Pamukkale
+TR	305359	Kusadasi
+CY	146669	Cyprus
+GR	264371	Athens
+GR	252920	Santorini
+GR	252920	Fira
+GR	256344	Oia
+GR	257056	Mykonos
+GR	258763	Crete
+GR	256632	Naxos
+GR	255721	Paros
+GR	251280	Zakynthos
+GR	734077	Thessaloniki
+GR	260114	Chania
+GR	261745	Heraklion
+GR	263219	Delphi
+GR	6941098	Meteora
+GR	256952	Milos
+IT	3169070	Rome
+IT	3173435	Milan
+IT	3176959	Florence
+IT	3164603	Venice
+IT	3172394	Naples
+IT	3170647	Pisa
+IT	3164527	Verona
+IT	2523118	Sicily
+IT	2523227	Sardinia
+IT	3183130	Amalfi
+IT	3166350	Sorrento
+IT	3180630	Capri
+IT	2522975	Taormina
+IT	3178228	Lake Como
+IT	3182230	Bellagio
+IT	6942289	Cinque Terre
+IT	3169333	Riomaggiore
+IT	3182722	Assisi
+IT	3168320	San Gimignano
+IT	3182351	Bari
+IT	3170336	Pompeii
+IT	3169562	Ravello
+IT	3170092	Portofino
+IT	3177952	Cortina d'Ampezzo
+IT	3183330	Alberobello
+MT	2562772	Malta
+MT	2563049	Gozo
+ES	3128760	Barcelona
+ES	3117735	Madrid
+ES	2510911	Seville
+ES	2509954	Valencia
+ES	2517117	Granada
+ES	2514256	Malaga
+ES	2510409	Toledo
+ES	2514239	Mallorca
+ES	2514239	Majorca
+ES	2513925	Menorca
+ES	2510529	Tenerife
+ES	2517107	Gran Canaria
+ES	2515699	Lanzarote
+ES	3110044	San Sebastian
+ES	2511730	Ronda
+ES	2520600	Cadiz
+ES	2519240	Cordoba
+ES	3109256	Segovia
+ES	3111108	Salamanca
+PT	2735943	Porto
+PT	2268326	Fatima
+PT	2268339	Faro
+PT	2266874	Madeira
+PT	3373385	Azores
+FR	2988507	Paris
+FR	3024297	Colmar
+FR	3027301	Chamonix
+FR	2998324	Lille
+FR	7522158	Mont Saint Michel
+FR	2976742	Saint Tropez
+FR	3023519	Corsica
+MC	2992741	Monte Carlo
+AD	3041563	Andorra
+DE	2950159	Berlin
+DE	2925533	Frankfurt
+DE	2886242	Cologne
+DE	2934246	Dusseldorf
+DE	2907911	Heidelberg
+DE	2925177	Freiburg
+DE	2923507	Fussen
+CH	2657896	Zurich
+CH	2660646	Geneva
+CH	2659811	Lucerne
+CH	2659992	Lauterbrunnen
+CH	2658813	St Moritz
+CH	2661039	Davos
+CH	2658020	Wengen
+CH	2660902	Engelberg
+AT	2761369	Vienna
+AT	2776943	Hallstatt
+AT	2760634	Zell am See
+LI	3042058	Liechtenstein
+NL	2759794	Amsterdam
+NL	2747891	Rotterdam
+NL	2755517	Giethoorn
+BE	2800931	Bruges
+BE	2797656	Ghent
+LU	2960316	Luxembourg
+GB	2643743	London
+GB	2643123	Manchester
+GB	2648579	Glasgow
+GB	2644210	Liverpool
+GB	2640729	Oxford
+GB	2653941	Cambridge
+GB	2654710	Brighton
+GB	2633352	York
+GB	2655603	Birmingham
+GB	2654675	Bristol
+GB	2655984	Belfast
+GB	2657832	Aberdeen
+GB	2636812	Stonehenge
+GB	13285696	Isle of Skye
+GB	2633851	Windermere
+IE	2964574	Dublin
+IE	2963370	Killarney
+IE	2962943	Limerick
+IS	3413829	Reykjavik
+IS	2625252	Vik
+IS	2629691	Iceland
+DK	2624652	Aarhus
+NO	3161732	Bergen
+NO	3133895	Tromso
+NO	3147088	Lofoten
+NO	6692393	Geiranger
+NO	3157191	Flam
+SE	2692969	Malmo
+PL	3094802	Krakow
+PL	3099434	Gdansk
+PL	3081368	Wroclaw
+PL	3088171	Poznan
+CZ	3077889	Český Krumlov
+SI	3193341	Piran
+HR	3199180	Hvar
+HR	3191518	Rovinj
+ME	3194884	Montenegro
+AL	363243	Saranda
+RO	683844	Brasov
+RU	524901	Moscow
+RU	498817	St Petersburg
+RU	551487	Kazan
+EG	359792	Aswan
+EG	361058	Alexandria
+EG	349340	Sharm El Sheikh
+MA	2542997	Marrakech
+MA	2553604	Casablanca
+MA	2548885	Fez
+TN	2464470	Tunis
+KE	187536	Masai Mara
+TZ	150094	Serengeti
+NG	2332459	Lagos
+NG	2352778	Abuja
+ZA	1007311	Durban
+ZA	964420	Port Elizabeth
+MU	934292	Mauritius
+MU	934154	Port Louis
+SC	241170	Seychelles
+CA	6077243	Montreal
+CA	6173331	Vancouver
+CA	6174041	Victoria
+CA	6094817	Ottawa
+CA	6325494	Quebec City
+CA	5946768	Edmonton
+CA	6324729	Halifax
+CA	6354954	Jasper
+CA	6087892	Niagara Falls
+US	5128581	New York
+US	5368361	Los Angeles
+US	5391959	San Francisco
+US	4930956	Boston
+US	5506956	Las Vegas
+US	4140963	Washington DC
+US	5391811	San Diego
+US	4671654	Austin
+US	4684888	Dallas
+US	5746545	Portland
+US	5308655	Phoenix
+US	4560349	Philadelphia
+US	4726206	San Antonio
+US	5392171	San Jose
+US	4574324	Charleston
+US	5855799	Hawaii
+US	5850862	Maui
+US	5848511	Kauai
+US	5851609	Oahu
+US	5847504	Kona
+US	5412230	Aspen
+US	5442727	Vail
+US	5441199	Telluride
+US	5828648	Jackson Hole
+US	5392952	Santa Barbara
+US	5380668	Palm Springs
+US	5374361	Monterey
+US	5313667	Sedona
+US	5296391	Grand Canyon
+US	5410952	Yosemite
+US	5843642	Yellowstone
+US	5364686	Lake Tahoe
+US	5574991	Boulder
+MX	3531673	Cancun
+MX	4005539	Guadalajara
+MX	3523349	Merida
+CR	3623716	La Fortuna
+CR	3622811	Monteverde
+CR	6619864	Tamarindo
+PA	3703443	Panama City
+JM	3489940	Jamaica
+JM	3489854	Kingston
+BS	3572887	Bahamas
+AW	3577279	Aruba
+BB	3374084	Barbados
+DO	3492908	Santo Domingo
+PR	4568127	San Juan
+LC	3576468	Saint Lucia
+BR	3448439	Sao Paulo
+BR	3450554	Salvador
+BR	3469058	Brasilia
+BR	3463237	Florianopolis
+AR	7647007	Bariloche
+CL	3871336	Santiago
+CL	3868626	Valparaiso
+CL	3871781	San Pedro de Atacama
+CL	4030726	Easter Island
+PE	3936456	Lima
+PE	3935636	Machu Picchu
+PE	3931276	Puno
+PE	3934055	Ollantaytambo
+BO	3911925	La Paz
+BO	3901903	Uyuni
+BO	3903987	Sucre
+CO	3688689	Bogota
+CO	3674962	Medellin
+CO	3687238	Cartagena
+CO	3687925	Cali
+EC	3658931	Galapagos
+AU	2147714	Sydney
+AU	2158177	Melbourne
+AU	2063523	Perth
+AU	2163355	Hobart
+AU	2172880	Byron Bay
+AU	2147292	Tasmania
+AU	7645281	Uluru
+AU	2152681	Port Douglas
+AU	2155135	Noosa
+AU	2174949	Bondi Beach
+AU	2071223	Fremantle
+NZ	2179537	Wellington
+NZ	2192362	Christchurch
+NZ	6204696	Queenstown
+NZ	2191562	Dunedin
+NZ	6202181	Milford Sound
+FJ	2205218	Fiji
+FJ	2202064	Nadi
+FJ	2198148	Suva
+PF	4034582	Bora Bora
+PF	4033649	Tahiti
+PF	4034185	Moorea
+WS	4034894	Samoa
+VU	2134431	Vanuatu
+TO	4032283	Tonga
