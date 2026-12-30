@@ -28,9 +28,9 @@ Cairo > Paris, FR
 Paris, FR > London, GB | train
 ```
 
-You can also paste one city per line for a continuous route. Use an arrow or “to” for a single trip, or ↔ for a return. A chain like `Rome → Paris → London` becomes two trips. Independent rows stay separate. Lines starting with # are comments. Bullets, transport emoji, tabs and leading dates such as `2025-03-04` and `12/03/2025` are accepted. Dates are ignored. The tool does not read tickets, airport codes or arbitrary prose.
+You can also paste one city per line for a continuous route. Use an arrow or “to” for a single trip, or ↔ for a return. A chain like `Rome → Paris → London` becomes two trips. Independent rows stay separate. Lines starting with # are comments. Bullets, transport emoji, tabs and leading dates such as `2025-03-04`, `12/03/2025`, `4 March 2025` and `04.03.2025` are accepted. Dates are ignored. The tool does not read tickets, airport codes or arbitrary prose.
 
-A CSV can have an optional date first and transport last. Quote any field containing a comma. Keep each row on one line.
+A CSV can have an optional transport column after the destination. A date can come first or last. Quote any field containing a comma. Keep each row on one line.
 
 ```csv
 Date,From,To,Mode
@@ -38,11 +38,15 @@ Date,From,To,Mode
 2025-03-10,"London, UK","San Francisco, CA",plane
 ```
 
-Search is offline across 31,880 GeoNames places and filtered alternate names. Names ignore accents and case. Check the matched cities and countries above **Check route & photos**. For namesakes, use the dropdown or specify a flag, country, US state or region such as `Paris 🇫🇷`, `Paris, US-TX` or `Springfield, US-IL`. Use the full region code when a two-letter state abbreviation is also a country. The editor can write an exact identifier such as `Paris [4717560]`.
+Search is offline across 32,061 GeoNames places and filtered alternate names. Names ignore accents and case. The film keeps your spelling with tidied capitals. It omits country and state qualifiers from the place name. The route check shows which place and country supplied the coordinates.
 
-Common travel names have a few curated defaults, then exact city names take priority over alternate names, with larger places first within each group. Goa uses Panjim, Bali uses Denpasar and Santorini uses Firá. These are city-centre approximations. Other names may also need correction. The CLI prints the matches and warns about multiple choices. Unknown, malformed and coincident stops block export. Split lists longer than 60 trips. The encoded video is held in memory.
+To narrow a match, try `Paris (France)`, `Paris 🇫🇷`, `Paris, US-TX`, `Portland, Maine`, `Toronto, ON`, `Sydney, NSW`, `Manali, Himachal Pradesh` or `San Francisco, CA, USA`. US, Canadian and Australian subdivisions accept full names or postal codes. Indian states accept full names. Add the country after the state to resolve ambiguous codes. Use an arrow or quote CSV fields when a state or country name is itself a stop.
 
-The labels show city-centre distances on a sphere of radius 6,371.0088 km. Totals round once after summing. Countries count distinct GeoNames country or territory codes. Routes are illustrative great-circle paths, including cars, trains and boats. They can cross water or land. Under 200 km a marked schematic keeps the vehicle visible. The end globe shows the visible hemisphere and up to eight labels that fit without overlapping. Daylight keeps north close to the top of the frame. The night lighting, relief colours and fine texture are illustrative. The maps are historical composites, independent of the date of travel.
+Check automatic choices before exporting. Curated defaults cover 426 travel names. Other searches start with exact names, then alternate names, favouring larger places. A direct namesake within 500 km of a neighbouring stop can win if it cuts the total distance to adjacent stops by more than 45%. This can guess wrong on long flights. Use the dropdown to lock in a specific GeoNames ID, such as `Paris [4717560]`. The command prints your input, automatic selections and alternatives before rendering.
+
+Some destinations use a representative point. Goa uses Panjim, Bali uses Denpasar, Santorini uses Firá and Cappadocia uses Göreme. Countries and islands can use a geographic centre. Many villages are absent. Unknown, malformed and coincident stops block export. Split lists longer than 60 trips. The encoded video is held in memory.
+
+The labels show distances between matched coordinates on a sphere of radius 6,371.0088 km. Totals round once after summing. Countries count distinct GeoNames country or territory codes. Routes are illustrative great-circle paths, including cars, trains and boats. They can cross water or land. Trips under 200 km use a separate route card. The ending zooms to regional journeys and keeps the globe for wide trips. It labels visible stops where space permits, starting with the endpoints. Distant stops can be on the hidden side. Daylight keeps north close to the top of the frame. The night lighting, relief colours and fine texture are illustrative. The maps are historical composites, independent of the date of travel.
 
 ## Command for people and agents
 
@@ -52,13 +56,23 @@ After `npm ci`, save a text file in the format above and run this from the repos
 npm run export -- sample.txt output/sample.mp4 "East to West" --credit
 ```
 
+For a quick test, save this single trip in `short.txt` and run the following command.
+
+```text
+Boston > Portland | train
+```
+
+```sh
+npm run export -- short.txt output/short.mp4 "New England"
+```
+
 Use a new output path for each run. The title is optional. Use `--silent` for video only. Include `--credit` to show the demo intro and credit. Both flags work with or without a title. The command starts a temporary loopback server and drives the same page and export button in installed Chrome. On Linux use `CHROME_PATH=/absolute/path/to/chrome` for a nonstandard binary. To limit rendering to four CPUs on Linux, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
 
 There is no trip upload, tracking or user account. Only local assets are requested, including flags matched to the itinerary. The server binds to 127.0.0.1, serves an allowlist of files and keeps no request log. Reloading clears the editor. See [credits and suggested attribution](CREDITS.md) before sharing a video.
 
 ## Development
 
-- `npm test` runs the parser, geometry, timing, colour and sound tests.
+- `npm test` runs the licence, lookup, parser, geometry, timing, colour and sound tests.
 - `python3 scripts/independent.py /path/to/cities15000.zip` independently checks the six example distances against the original GeoNames archive.
 - `python3 scripts/check_video.py output/sample.mp4` checks the supplied sample with FFmpeg and ffprobe. It expects the original itinerary, frame count and sound.
 - After exporting the sample, `node scripts/gallery.js` uses FFmpeg and Chrome to rebuild the 12-frame contact sheet and six JPEGs in `output/`, and replaces `docs/preview.jpg`. Its frame choices are specific to the bundled example.
