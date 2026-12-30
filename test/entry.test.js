@@ -30,6 +30,28 @@ test('namesakes show plain regions and can be narrowed before picking', () => {
   assert.ok(locations('Springfield').includes('Illinois, United States'))
   assert.equal(new Set(locations('Springfield')).size, locations('Springfield').length)
 })
+test('complete qualifiers match paste and same-country namesakes have distinct labels', () => {
+  for (const text of [
+    'Sydney, NSW',
+    'Vancouver, BC',
+    'Paris, US-TX',
+    'London, UK',
+    'San Francisco, CA, USA',
+  ]) {
+    assert.equal(find.suggest(text)[0].id, find(text)[0].id, text)
+  }
+  for (const text of ['Springfield', 'San José', 'San Francisco', 'Santa Cruz, Philippines']) {
+    const labels = find.suggest(text).map((c) => c.city + ', ' + locationName(c))
+    assert.equal(new Set(labels).size, labels.length, text)
+  }
+})
+test('pasted namesakes have distinct local context without admin codes', () => {
+  const city = paste('London > Santa Cruz, Philippines')[1]
+  const choices = city.options.filter((c) => c.city === 'Santa Cruz').map(locationName)
+  assert.equal(choices.length, 3)
+  assert.equal(new Set(choices).size, 3)
+  assert.ok(choices.every((choice) => choice.includes('km from')))
+})
 test('picks keep their IDs when moved, replaced and removed', () => {
   const [india, japan] = find.suggest('Kochi')
   const route = pick(pick([], india), japan)

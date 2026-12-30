@@ -134,7 +134,6 @@ function clearDownload() {
 }
 function review(plan) {
   const choices = $('choices')
-  choices.replaceChildren()
   let tied = false,
     leg = 0
   stops.forEach(({ options, typed, mode }, i) => {
@@ -217,6 +216,9 @@ async function refresh() {
   status.textContent = 'Checking places…'
   try {
     const pairs = legsFrom(stops)
+    // Drop detached photo controls and their crops even for an empty route.
+    $('choices').replaceChildren()
+    for (const id of photos.keys()) if (!pairs.some((pair) => pair.to.id === id)) photos.delete(id)
     $('filmName').textContent = title.value.trim() || 'My travels'
     $('totals').textContent = 'Pick two cities to preview'
     const issue = problem(stops)
@@ -229,7 +231,6 @@ async function refresh() {
     const plan = story(pairs, $('filmName').textContent)
     plan.credit = $('credit').checked
     review(plan)
-    for (const id of photos.keys()) if (!pairs.some((pair) => pair.to.id === id)) photos.delete(id)
     status.textContent = 'Preparing the preview…'
     const prepare = await rendering
     if (id !== generation) return
@@ -331,7 +332,7 @@ try {
   $('credit').onchange = refresh
   $('style').onchange = refresh
   $('sound').onchange = () => {
-    stop()
+    if (playing) stop()
     clearDownload()
   }
   editor.example(parse(demo, find).pairs, $('city').value)

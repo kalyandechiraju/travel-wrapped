@@ -1,3 +1,4 @@
+import { dot, xyz } from './geo.js'
 import { subdivisions } from './regions.js'
 const countries = new Intl.DisplayNames('en', { type: 'region' })
 export const country = (cc) =>
@@ -19,13 +20,11 @@ for (const [code, name] of Object.entries({
 }))
   regionNames.set(code, name)
 
+const keyForRegion = (city) => city.cc + '-' + city.admin
 export function locationName(city) {
-  const region = regionNames.get(city.cc + '-' + city.admin)
+  const region = regionNames.get(keyForRegion(city))
   const area = [region, country(city.cc)].filter(Boolean).join(', ')
-  // The atlas includes two Springfields in Pennsylvania.
-  if (city.id === 7259029 || city.id === 4561407)
-    return area + (city.id === 7259029 ? ' · North' : ' · South')
-  return area
+  return city.near ? area + ' · ' + city.near : area
 }
 
 const normalize = (s) =>
@@ -94,7 +93,8 @@ export async function loadCityIndex(rows) {
 }
 
 function* buildIndex(rows, incremental) {
-  const main = new Map(),
+  const byCountry = new Map(),
+    main = new Map(),
     variants = new Map(),
     preferred = new Map()
   const regions = new Map(
@@ -126,6 +126,7 @@ function* buildIndex(rows, incremental) {
       deadline = performance.now() + 12
     }
     const item = { city, cc, admin, lat, lon, id }
+    add(byCountry, cc, item)
     if (typeof other.at(-1) === 'object') {
       const { prefer = [], peers } = other.pop()
       for (const term of prefer) preferred.set(normalize(term), item)
@@ -138,6 +139,43 @@ function* buildIndex(rows, incremental) {
     for (const k of new Set([city, ascii].filter(Boolean).map(normalize))) add(main, k, item)
     for (const name of other) add(variants, normalize(name), item)
   }
+  // Compare only namesakes with the same visible region and country.
+  // Use the nearest differently named town in this atlas as a reference.
+  function distinguish(cities) {
+    const groups = new Map()
+    for (const city of cities) {
+      const area = regionNames.get(keyForRegion(city)) || ''
+      add(groups, [city.city, city.cc, area].join('|'), city)
+    }
+    for (const group of groups.values()) {
+      if (group.length < 2) continue
+      for (const city of group) {
+        if (city.near) continue
+        const point = xyz(city)
+        let nearest,
+          best = -Infinity
+        for (const other of byCountry.get(city.cc)) {
+          if (other.city === city.city) continue
+          const score = dot(point, xyz(other))
+          if (score > best) {
+            nearest = other.city
+            best = score
+          }
+        }
+        if (nearest) {
+          const km = Math.round(6371.0088 * Math.acos(Math.min(1, best)))
+          city.near = km + ' km from ' + nearest
+        }
+      }
+      const labels = group.map((c) => c.near)
+      for (const city of group) {
+        if (!city.near || labels.indexOf(city.near) !== labels.lastIndexOf(city.near))
+          city.near = city.lat + '°, ' + city.lon + '°'
+      }
+    }
+    return cities
+  }
+
   function find(raw) {
     let flag
     const text = raw
@@ -205,13 +243,24 @@ function* buildIndex(rows, incremental) {
     const label = filmName(name)
     const direct = main.get(k) || []
     const qualified = Boolean(q || flag || id)
-    return matches.map((c) => ({ ...c, label, direct: direct.includes(c), qualified }))
+    return distinguish(matches).map((c) => ({ ...c, label, direct: direct.includes(c), qualified }))
   }
   // Reuse the atlas order (population) for prefixes. Exact matches and
   // preferred spellings come first, with one result per GeoNames record.
   find.suggest = (input, limit = 12) => {
     const [term, ...parts] = input.split(',').map(normalize)
     if (!term) return []
+    // Try the paste parser first for complete qualifiers, e.g. NSW or US-TX.
+    // A partial country or city can still be a useful prefix.
+    if (parts.length && parts.at(-1)) {
+      try {
+        return find(input)
+          .slice(0, limit)
+          .map(({ label, ...city }) => city)
+      } catch {
+        // Still typing.
+      }
+    }
     const results = new Map()
     function include(city) {
       if (!city || results.has(city.id)) return
@@ -237,7 +286,7 @@ function* buildIndex(rows, incremental) {
           if (results.size >= limit) break
         }
     }
-    return [...results.values()].slice(0, limit)
+    return distinguish([...results.values()].slice(0, limit))
   }
   // Distinguish “Paris, France” from an unquoted two-column CSV journey.
   find.isQualifier = (s) => {

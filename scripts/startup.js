@@ -14,6 +14,8 @@ const cityGate = new Promise((resolve) => {
 
 await withEditor(
   async (page) => {
+    assert.equal(await page.locator('#sound').isChecked(), false)
+    assert.match(await page.locator('#time').textContent(), /0:00 \/ 0:07/)
     const film = await page.evaluate(async () => (await (await import('/main.js')).getFilm()).plan)
     assert.deepEqual(
       film.legs.map((l) => [l.from.id, l.to.id]),
@@ -49,6 +51,17 @@ await withEditor(
         }
         assert.equal(await page.locator('#stops li').count(), 2)
         assert.ok(await page.locator('#export').isDisabled())
+        // Toggle sound between assigning the new film and drawing its first frame.
+        await page.evaluate(() => {
+          const observer = new MutationObserver(() => {
+            observer.disconnect()
+            document.querySelector('#sound').click()
+          })
+          observer.observe(document.querySelector('#seek'), {
+            attributes: true,
+            attributeFilter: ['max'],
+          })
+        })
         console.log('Picked both cities before loading the globe')
       } finally {
         citiesReady()
