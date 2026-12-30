@@ -63,7 +63,12 @@ for row in records(sys.argv[2], 500):
 # Read just the requested records from GeoNames' two-letter country files.
 missing = countries.keys() - rows.keys()
 directory = Path(sys.argv[3])
-for cc in sorted({countries[i] for i in missing}):
+archives = sorted({countries[i] + '.zip' for i in missing})
+unavailable = [name for name in archives if not (directory / name).is_file()]
+if unavailable:
+    sys.exit('Missing GeoNames archives: ' + ', '.join(unavailable))
+for archive in archives:
+    cc = archive[:2]
     with zipfile.ZipFile(directory / (cc + '.zip')) as source:
         for line in source.open(cc + '.txt'):
             ident = line.split(b'\t', 1)[0].decode()
