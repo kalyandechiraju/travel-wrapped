@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { cityIndex, parse, selectPlace } from '../public/trips.js'
+import { subdivisions } from '../public/regions.js'
 import { displayName } from '../public/film.js'
 import { choiceMessage } from '../scripts/options.js'
 const find = cityIndex(JSON.parse(readFileSync('public/assets/cities.json')))
@@ -10,20 +11,51 @@ function plan(text) {
   assert.deepEqual(result.errors, [], text)
   return result.plan
 }
-test('traveller spellings and country qualifiers resolve across the destination list', () => {
+test('traveller spellings match the expected countries and Indian states', () => {
   const expected = readFileSync('test/destinations.txt', 'utf8').trim().split('\n')
   const names = new Set()
   for (const row of expected) {
-    const cc = row.slice(0, 2)
-    for (const name of row.slice(3).split('|')) {
+    const [region, ...rest] = row.split(' ')
+    const [cc, admin] = region.split('-')
+    const state = subdivisions.find((s) => s.key === region)?.name
+    if (cc === 'IN') assert.ok(state, region)
+    for (const name of rest.join(' ').split('|')) {
+      assert.ok(!names.has(name), name)
       names.add(name)
       const origin = name === 'Seoul' ? 'Tokyo' : 'Seoul'
-      assert.equal(plan(origin + ' > ' + name).legs[0].to.cc, cc, name)
-      assert.equal(find(name)[0].cc, cc, name)
-      assert.equal(find(name + ', ' + cc)[0].cc, cc, name)
+      const place = find(name)[0]
+      assert.equal(place.cc, cc, name)
+      if (admin) assert.equal(place.admin, admin, name)
+      if (state) assert.equal(find(name + ', ' + state + ', ' + cc)[0].id, place.id, name)
+      assert.equal(find(name + ', ' + cc)[0].id, place.id, name)
+      const matched = plan(origin + ' > ' + name).legs[0].to
+      assert.equal(matched.cc, cc, name)
+      if (admin) assert.equal(matched.admin, admin, name)
     }
   }
-  assert.ok(names.size >= 400)
+  assert.ok(names.size >= 1106)
+})
+
+test('reported names use the intended town or landmark, even with local namesakes', () => {
+  for (const [name, id] of Object.entries({
+    Baroda: 1253573,
+    Bijapur: 1275701,
+    Bharatpur: 1276128,
+    Bir: 1275536,
+    Kufri: 1265784,
+    Odessa: 698740,
+    'Santa Fe': 5490263,
+    Hanover: 2910831,
+    'Park City': 5779451,
+    Rameshwaram: 1258698,
+    'McLeod Ganj': 1264627,
+    'Navi Mumbai': 6619347,
+    'Nubra Valley': 1261148,
+    Ranthambore: 10171600,
+    Nantucket: 4944903,
+    'Lake Louise': 6048483,
+  }))
+    assert.equal(find(name)[0].id, id, name)
 })
 test('the film keeps entered names and the review keeps the matched places', () => {
   const p = plan('goa, India > COLOGNE > Bruges > Bali > Santorini > Mecca > new york, ny, usa')

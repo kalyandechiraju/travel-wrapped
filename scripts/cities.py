@@ -78,9 +78,13 @@ for ident, cc in countries.items():
     if ident not in rows or rows[ident][8] != cc:
         raise ValueError(f'Check GeoNames record {ident} in {cc}')
 
+# The dump assigns these records to neighbouring states or territories.
+# Keep the source coordinates. District references are in CREDITS.md.
+admin_corrections = {'1255793': '12', '6941979': '39', '7289197': '39', '6954178': '39'}
+
 cities = []
 for r in sorted(rows.values(), key=lambda r: -int(r[14])):
-    city = [r[1], r[8], r[10], float(r[4]), float(r[5]), int(r[0]),
+    city = [r[1], r[8], admin_corrections.get(r[0], r[10]), float(r[4]), float(r[5]), int(r[0]),
             r[2] if r[2] != r[1] else '', *variants(r)]
     if r[0] in preferred:
         city.append({'prefer': preferred[r[0]]})

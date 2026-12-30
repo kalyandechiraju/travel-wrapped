@@ -1,4 +1,45 @@
-IN Mumbai|New Delhi|Delhi|Bengaluru|Bangalore|Calcutta|Kolkata|Chennai|Hyderabad|Pune|Ahmedabad|Lucknow|Surat|Kanpur|Indore|Bhopal|Nagpur|Visakhapatnam|Vizag|Patna|Guwahati|Bhubaneswar|Raipur|Ranchi|Dehradun|Chandigarh|Amritsar|Ludhiana|Jalandhar|Gurugram|Noida|Agra|Varanasi|Mathura|Vrindavan|Ayodhya|Prayagraj|Allahabad|Jaipur|Udaipur|Jodhpur|Jaisalmer|Bikaner|Pushkar|Ajmer|Mount Abu|Kota|Chittorgarh|Bundi|Rishikesh|Haridwar|Mussoorie|Nainital|Almora|Ranikhet|Kedarnath|Badrinath|Joshimath|Shimla|Manali|Kullu|Kasol|Dharamshala|Dalhousie|Kasauli|Spiti|Leh|Ladakh|Srinagar|Gulmarg|Pahalgam|Sonamarg|Jammu|Katra|Darjeeling|Kalimpong|Siliguri|Gangtok|Pelling|Shillong|Cherrapunji|Tawang|Itanagar|Imphal|Aizawl|Kohima|Agartala|Puri|Konark|Cuttack|Digha|Gaya|Bodh Gaya|Khajuraho|Orchha|Gwalior|Ujjain|Jabalpur|Pachmarhi|Vadodara|Bhuj|Rajkot|Dwarka|Somnath|Diu|Nashik|Shirdi|Aurangabad|Lonavala|Mahabaleshwar|Matheran|Alibag|Kolhapur|Goa|Panaji|Panjim|Margao|Calangute|Candolim|Anjuna|Mapusa|Gokarna|Hampi|Badami|Mysore|Mysuru|Mangalore|Mangaluru|Udupi|Coorg|Madikeri|Chikmagalur|Hassan|Belgaum|Kochi|Cochin|Munnar|Alleppey|Alappuzha|Kumarakom|Thekkady|Wayanad|Varkala|Kovalam|Kozhikode|Kannur|Thrissur|Thiruvananthapuram|Trivandrum|Kollam|Ooty|Coonoor|Kodaikanal|Madurai|Rameswaram|Kanyakumari|Coimbatore|Pondicherry|Puducherry|Mahabalipuram|Thanjavur|Trichy|Tirupati|Vijayawada|Warangal|Port Blair|Andaman Islands|Lakshadweep
+IN-01 Port Blair|Andaman Islands|Havelock Island|Swaraj Dweep|Neil Island|Shaheed Dweep
+IN-02 Visakhapatnam|Vizag|Tirupati|Vijayawada|Rajahmundry|Rajamahendravaram|Araku Valley|Srisailam|Lepakshi|Puttaparthi|Amaravati|Tirumala
+IN-03 Guwahati|Gauhati|Kaziranga|Kaziranga National Park|Manas National Park|Majuli|Tezpur|Jorhat
+IN-05 Chandigarh
+IN-07 New Delhi|Delhi
+IN-09 Ahmedabad|Surat|Vadodara|Bhuj|Rajkot|Dwarka|Somnath|Baroda|Amdavad|Junagadh|Gir National Park|Sasan Gir|Saputara|Porbandar|Patan|Gandhinagar|Palitana|Kevadia|Kevadiya
+IN-10 Gurugram|Gurgaon|Kurukshetra|Panipat|Faridabad
+IN-11 Shimla|Manali|Kullu|Kasol|Dharamshala|Dalhousie|Kasauli|Spiti|Bir|Bir Billing|Kufri|McLeod Ganj|McLeodganj|Dharamsala|Simla|Chail|Khajjiar|Palampur|Kangra|Narkanda|Chamba|Manikaran|Kaza|Kalpa|Sangla|Chitkul|Keylong|Solan|Kinnaur|Parwanoo|Nahan|Mandi
+IN-12 Srinagar|Gulmarg|Pahalgam|Jammu|Katra|Sonamarg|Sonmarg|Patnitop
+IN-13 Kochi|Cochin|Munnar|Alleppey|Alappuzha|Kumarakom|Thekkady|Wayanad|Varkala|Kovalam|Kozhikode|Kannur|Thrissur|Thiruvananthapuram|Trivandrum|Kollam|Calicut|Quilon|Trichur|Cannanore|Guruvayur|Guruvayoor|Sabarimala|Vagamon|Periyar National Park|Eravikulam National Park|Silent Valley National Park|Kumily|Bekal|Idukki
+IN-14 Lakshadweep|Kavaratti
+IN-16 Mumbai|Pune|Nagpur|Nashik|Shirdi|Aurangabad|Lonavala|Mahabaleshwar|Matheran|Alibag|Kolhapur|Navi Mumbai|New Bombay|Poona|Bombay|Nasik|Chhatrapati Sambhajinagar|Osmanabad|Dharashiv|Ahmednagar|Ahilyanagar|Panchgani|Khandala|Igatpuri|Pandharpur|Tadoba National Park|Ajanta Caves|Ganpatipule|Lavasa|Trimbakeshwar|Trimbak|Ellora Caves
+IN-17 Imphal
+IN-18 Shillong|Cherrapunji|Sohra|Dawki
+IN-19 Bengaluru|Bangalore|Gokarna|Hampi|Badami|Mysore|Mysuru|Mangalore|Mangaluru|Udupi|Coorg|Madikeri|Chikmagalur|Hassan|Belgaum|Bijapur|Vijayapura|Belagavi|Hubli|Hubballi|Gulbarga|Kalaburagi|Bellary|Ballari|Shimoga|Shivamogga|Tumkur|Tumakuru|Hospet|Hosapete|Chikkamagaluru|Kodagu|Nagarhole National Park|Bannerghatta National Park|Bandipur National Park|Dharmasthala|Sringeri|Belur|Halebidu|Pattadakal|Dandeli|Sakleshpur|Kollur|Chitradurga|Karwar
+IN-20 Kohima|Dimapur
+IN-21 Bhubaneswar|Puri|Konark|Cuttack|Bhubaneshwar|Chilika Lake|Gopalpur
+IN-22 Pondicherry|Puducherry|Karaikal
+IN-23 Amritsar|Ludhiana|Jalandhar|Patiala|Anandpur Sahib
+IN-24 Jaipur|Udaipur|Jodhpur|Jaisalmer|Bikaner|Pushkar|Ajmer|Mount Abu|Kota|Chittorgarh|Bundi|Bharatpur|Ranthambore|Ranthambore National Park|Keoladeo National Park|Sariska National Park|Sawai Madhopur|Kumbhalgarh|Ranakpur|Nathdwara|Alwar|Mandawa
+IN-25 Chennai|Ooty|Coonoor|Kodaikanal|Madurai|Rameswaram|Kanyakumari|Coimbatore|Mahabalipuram|Thanjavur|Trichy|Rameshwaram|Madras|Ootacamund|Udhagamandalam|Tiruchirappalli|Tanjore|Mamallapuram|Tuticorin|Thoothukudi|Kanchipuram|Tiruvannamalai|Kumbakonam|Chidambaram|Palani|Velankanni|Yercaud|Yelagiri|Kotagiri|Dhanushkodi|Srirangam|Mudumalai National Park|Courtallam
+IN-26 Agartala
+IN-28 Calcutta|Kolkata|Darjeeling|Kalimpong|Siliguri|Digha|Sundarbans National Park|Kurseong|Mirik|Shantiniketan|Mandarmani
+IN-29 Gangtok|Pelling|Lachung|Lachen|Namchi|Ravangla|Yuksom
+IN-30 Tawang|Itanagar|Ziro|Bomdila
+IN-31 Aizawl
+IN-33 Goa|Panaji|Panjim|Margao|Calangute|Candolim|Anjuna|Mapusa|Baga|Vagator|Arambol|Palolem|Morjim|Vasco da Gama|Old Goa
+IN-34 Patna|Gaya|Bodh Gaya|Rajgir|Bodhgaya|Nalanda
+IN-35 Indore|Bhopal|Khajuraho|Orchha|Gwalior|Ujjain|Jabalpur|Pachmarhi|Kanha National Park|Bandhavgarh National Park|Satpura National Park|Omkareshwar|Maheshwar|Sanchi|Mandu
+IN-36 Lucknow|Kanpur|Noida|Agra|Varanasi|Mathura|Vrindavan|Ayodhya|Prayagraj|Allahabad|Banaras|Benares|Kashi|Sarnath|Fatehpur Sikri|Kushinagar|Bareilly|Jhansi
+IN-37 Raipur|Jagdalpur
+IN-38 Ranchi|Deoghar|Jamshedpur
+IN-39 Dehradun|Rishikesh|Haridwar|Mussoorie|Nainital|Almora|Ranikhet|Kedarnath|Badrinath|Joshimath|Jim Corbett National Park|Jim Corbett|Corbett National Park|Valley of Flowers|Auli|Gangotri|Lansdowne|Kausani|Mukteshwar|Bhimtal|Ramnagar|Uttarkashi|Dhanaulti|Kanatal
+IN-40 Hyderabad|Warangal|Secunderabad|Bhadrachalam
+IN-41 Leh|Ladakh|Nubra Valley|Nubra|Diskit|Hunder|Hemis National Park|Kargil
+IN-52 Diu|Daman|Silvassa
+UA-17 Odessa
+US-NM Santa Fe
+DE-06 Hanover
+US-UT Park City
+US-MA Nantucket
+CA-01 Lake Louise
 JP Tokyo|Kyoto|Osaka|Nara|Hakone|Sapporo|Hokkaido|Okinawa|Hiroshima|Nagasaki|Yokohama|Kanazawa|Takayama|Kobe|Nagoya|Fukuoka|Kamakura|Nikko|Matsumoto|Fujikawaguchiko|Kawaguchiko|Niseko|Kagoshima
 KR Seoul|Busan|Jeju|Incheon|Daegu|Gyeongju
 CN Beijing|Shanghai|Guangzhou|Shenzhen|Chengdu|Xi'an|Guilin|Hangzhou|Suzhou|Kunming|Chongqing|Lhasa|Harbin|Sanya|Zhangjiajie|Yangshuo

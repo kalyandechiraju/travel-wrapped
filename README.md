@@ -38,11 +38,11 @@ Date,From,To,Mode
 2025-03-10,"London, UK","San Francisco, CA",plane
 ```
 
-Search is offline across 32,061 GeoNames places and filtered alternate names. Names ignore accents and case. The film keeps your spelling with tidied capitals. It omits country and state qualifiers from the place name. The route check shows which place and country supplied the coordinates.
+Search is offline across 32,174 GeoNames places and filtered alternate names. Names ignore accents and case. The film keeps your spelling with tidied capitals. It omits country and state qualifiers from the place name. The route check shows which place and country supplied the coordinates.
 
 To narrow a match, try `Paris (France)`, `Paris 🇫🇷`, `Paris, US-TX`, `Portland, Maine`, `Toronto, ON`, `Sydney, NSW`, `Manali, Himachal Pradesh` or `San Francisco, CA, USA`. US, Canadian and Australian subdivisions accept full names or postal codes. Indian states accept full names. Add the country after the state to resolve ambiguous codes. Use an arrow or quote CSV fields when a state or country name is itself a stop.
 
-Check automatic choices before exporting. Curated defaults cover 426 travel names. Other searches start with exact names, then alternate names, favouring larger places. A direct namesake within 500 km of a neighbouring stop can win if it cuts the total distance to adjacent stops by more than 45%. This can guess wrong on long flights. Use the dropdown to lock in a specific GeoNames ID, such as `Paris [4717560]`. The command prints your input, automatic selections and alternatives before rendering.
+Check automatic choices before exporting. Curated defaults cover 665 travel names. Other searches start with exact names, then alternate names, favouring larger places. A direct namesake within 500 km of a neighbouring stop can win if it cuts the total distance to adjacent stops by more than 45%. This can guess wrong on long flights. Use the dropdown to lock in a specific GeoNames ID, such as `Paris [4717560]`. The command prints your input, automatic selections and alternatives before rendering.
 
 Some destinations use a representative point. Goa uses Panjim, Bali uses Denpasar, Santorini uses Firá and Cappadocia uses Göreme. Countries and islands can use a geographic centre. Many villages are absent. Unknown, malformed and coincident stops block export. Split lists longer than 60 trips. The encoded video is held in memory.
 
