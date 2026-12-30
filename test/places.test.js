@@ -129,3 +129,13 @@ test('CLI choices include the input, selection and all alternatives', () => {
     '“Toledo” → Toledo, US-OH. Alternatives: Toledo, ES-54 / Toledo, PH-07',
   )
 })
+
+test('each curated name still maps to the selected GeoNames record after an index rebuild', () => {
+  const rows = readFileSync('scripts/destinations.tsv', 'utf8').trim().split('\n').slice(1)
+  for (const row of rows) {
+    const [cc, id, name] = row.split('\t')
+    const city = find(name)[0]
+    assert.equal(city.cc, cc, name)
+    assert.equal(city.id, Number(id), name)
+  }
+})

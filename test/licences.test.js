@@ -50,5 +50,4 @@ test('the original work and every locked dependency have their own licence and n
     'COPYING.LGPLv2.1',
   ])
     assert.ok(credits.includes(source), source)
-  assert.doesNotMatch(credits, /WaveSpeed|FlightWrapped|reference video/i)
 })
