@@ -98,26 +98,75 @@ function readLine(line, find, csv) {
   }
   return { places, mode: mode || 'plane' }
 }
-// A nearby namesake wins only with a strong local signal. Do not turn a
-// long-haul trip into a search for the nearest spelling on the continent.
+// The two deliberate exceptions to curated defaults are tied to specific
+// neighbouring cities. Another town called Boston cannot trigger Portland, ME.
+const localRoutes = new Map([
+  [5746545, { neighbor: 4930956, local: 4975802 }], // Boston and Portland, Maine
+  [2510409, { neighbor: 4990729, local: 5174035 }], // Detroit and Toledo, Ohio
+])
+const distance = (a, b) => 6371 * Math.acos(Math.max(-1, Math.min(1, dot(xyz(a), xyz(b)))))
+
+// Return the default, one clear local choice, or null for an unresolved tie.
+// Only direct namesakes of similar standing compete. A distant stop has no vote.
 function nearby(options, neighbors) {
-  if (options.length < 2) return
-  const distance = (a, b) => 6371 * Math.acos(Math.max(-1, Math.min(1, dot(xyz(a), xyz(b)))))
-  const score = (city) => neighbors.map((n) => distance(city, n)).reduce((a, b) => a + b, 0)
-  let best = options[0],
-    limit = score(best) * 0.55
-  for (const city of options.slice(1)) {
-    // A translated or historical alias alone is weak evidence of a local stop.
-    if (!city.direct) continue
-    if (!neighbors.some((n) => distance(city, n) < 500) || neighbors.some((n) => n.id === city.id))
-      continue
-    const cost = score(city)
-    if (cost < limit) {
-      best = city
-      limit = cost
+  const first = options[0]
+  if (options.length < 2 || !first.direct) return first
+  const route = localRoutes.get(first.id)
+  if (route) {
+    if (first.qualified || !neighbors.some((n) => n.id === route.neighbor)) return first
+    if (neighbors.some((n) => distance(first, n) < 250)) return null
+    return options.find((c) => c.id === route.local) ?? first
+  }
+  if (!first.peers) return first
+  const peers = options.filter((c) => c.direct && first.peers.includes(c.id))
+  if (!peers.length) return first
+  const votes = new Set()
+  for (const neighbor of neighbors) {
+    const ranked = [first, ...peers]
+      .map((city) => ({ city, km: distance(city, neighbor) }))
+      .sort((a, b) => a.km - b.km)
+    const [nearest, next] = ranked
+    if (nearest.km > 250) continue
+    if (nearest.km * 2 >= next.km || nearest.city.id === neighbor.id) return null
+    votes.add(nearest.city)
+  }
+  if (votes.size !== 1) return null
+  const [winner] = votes
+  return first.qualified && winner !== first ? null : winner
+}
+
+// Decide against the original stops, never a guessed replacement. A leg
+// cannot use two uncertain endpoints to justify moving either of them.
+function resolveStops(pairs) {
+  const stops = new Map()
+  for (const { options } of pairs) {
+    for (const side of [0, 1]) {
+      const list = options[side]
+      if (!stops.has(list)) stops.set(list, [])
+      stops.get(list).push(options[1 - side])
     }
   }
-  if (best !== options[0]) options.unshift(...options.splice(options.indexOf(best), 1))
+  const pending = new Map()
+  for (const [options, neighbors] of stops) {
+    const choice = nearby(
+      options,
+      neighbors.map((list) => list[0]),
+    )
+    if (choice !== options[0]) pending.set(options, choice)
+  }
+  for (const [options, choice] of pending) {
+    const neighbors = stops.get(options)
+    const fixed = neighbors.filter((list) => !pending.has(list)).map((list) => list[0])
+    if (
+      !choice ||
+      neighbors.some((list) => pending.get(list)) ||
+      nearby(options, fixed) !== choice
+    ) {
+      options[0].tie = true
+    } else {
+      options.unshift(...options.splice(options.indexOf(choice), 1))
+    }
+  }
 }
 
 export const limit = 60
@@ -175,15 +224,7 @@ export function parse(text, find, title = 'My travels') {
     }
     if (errors.length === 5) break
   }
-  const stops = new Map()
-  for (const { options } of pairs) {
-    for (const side of [0, 1]) {
-      const list = options[side]
-      if (!stops.has(list)) stops.set(list, [])
-      stops.get(list).push(options[1 - side][0])
-    }
-  }
-  for (const [options, neighbors] of stops) nearby(options, neighbors)
+  resolveStops(pairs)
   for (const pair of pairs) {
     pair.from = pair.options[0][0]
     pair.to = pair.options[1][0]

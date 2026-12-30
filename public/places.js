@@ -80,10 +80,10 @@ export function cityIndex(rows) {
   }
   for (const [city, cc, admin, lat, lon, id, ascii, ...other] of rows) {
     const item = { city, cc, admin, lat, lon, id }
-    const prefs = other.at(-1)?.prefer
-    if (prefs) {
-      other.pop()
-      for (const term of prefs) preferred.set(normalize(term), item)
+    if (typeof other.at(-1) === 'object') {
+      const { prefer = [], peers } = other.pop()
+      for (const term of prefer) preferred.set(normalize(term), item)
+      if (peers) item.peers = peers
     }
     if (!regions.has(cc.toLowerCase())) {
       regions.set(cc.toLowerCase(), cc)
@@ -158,7 +158,8 @@ export function cityIndex(rows) {
     }
     const label = filmName(name)
     const direct = main.get(k) || []
-    return matches.map((c) => ({ ...c, label, direct: direct.includes(c) }))
+    const qualified = Boolean(q || flag || id)
+    return matches.map((c) => ({ ...c, label, direct: direct.includes(c), qualified }))
   }
   // Distinguish “Paris, France” from an unquoted two-column CSV journey.
   find.isQualifier = (s) => {

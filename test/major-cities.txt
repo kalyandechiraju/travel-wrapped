@@ -1,0 +1,61 @@
+GB London|Manchester|Edinburgh|Glasgow|Birmingham
+IE Dublin
+FR Paris|Lyon|Marseille|Nice
+ES Madrid|Barcelona|Valencia|Seville|Toledo
+PT Lisbon|Porto
+IT Rome|Milan|Florence|Venice|Naples
+DE Frankfurt|Berlin|Munich|Hamburg|Cologne|Stuttgart
+AT Vienna
+NL Amsterdam|Rotterdam
+BE Brussels
+CH Zurich|Geneva
+GR Athens
+CZ Prague
+DK Copenhagen
+NO Oslo
+SE Stockholm
+FI Helsinki
+PL Warsaw|Krakow
+HU Budapest
+RO Bucharest
+RS Belgrade
+RU Moscow|St Petersburg
+TR Istanbul|Ankara|Antalya
+US New York|Boston|Chicago|San Francisco|Los Angeles|Dallas|Detroit|Portland|Seattle|Washington DC|Atlanta|Denver|Houston|San Diego|Miami|Orlando|Las Vegas|Nashville|Philadelphia|Austin|Phoenix|San Jose|Honolulu|New Orleans|Baltimore|Minneapolis|Charlotte|San Antonio|Salt Lake City
+CA Toronto|Vancouver|Montreal|Calgary|Ottawa|Edmonton|Halifax
+MX Mexico City|Cancun|Guadalajara
+BR Sao Paulo|Rio de Janeiro|Brasilia
+AR Buenos Aires
+PE Lima
+CL Santiago
+CO Bogota|Medellin
+AE Dubai|Abu Dhabi
+QA Doha
+SA Riyadh|Jeddah|Mecca
+OM Muscat
+JO Amman
+IL Tel Aviv
+EG Cairo|Alexandria
+MA Marrakech|Casablanca
+KE Nairobi
+NG Lagos
+ZA Cape Town|Johannesburg|Durban
+ET Addis Ababa
+IN Delhi|Mumbai|Bangalore|Chennai|Kolkata|Hyderabad|Pune|Jaipur|Ahmedabad|Lucknow|Kochi|Goa|Srinagar|Varanasi|Chandigarh|Amritsar|Patna|Indore|Surat|Agra|Nagpur|Bhopal|Bhubaneswar|Guwahati|Coimbatore
+LK Colombo
+NP Kathmandu
+PK Karachi|Lahore|Islamabad
+BD Dhaka
+TH Bangkok|Chiang Mai|Phuket
+ID Jakarta|Bali|Surabaya
+MY Kuala Lumpur
+SG Singapore
+VN Hanoi|Ho Chi Minh City
+PH Manila|Cebu
+CN Beijing|Shanghai|Guangzhou|Shenzhen|Chengdu|Chongqing
+TW Taipei
+HK Hong Kong
+JP Tokyo|Kyoto|Osaka|Sapporo|Hiroshima|Nagoya
+KR Seoul|Busan
+AU Sydney|Melbourne|Brisbane|Perth|Adelaide
+NZ Auckland|Wellington|Christchurch

@@ -82,15 +82,35 @@ for ident, cc in countries.items():
 # Keep the source coordinates. District references are in CREDITS.md.
 admin_corrections = {'1255793': '12', '6941979': '39', '7289197': '39', '6954178': '39'}
 
+# Only direct namesakes with comparable populations are candidates for
+# local matching. Never demote a curated place, national capital or large city.
+ordered = sorted(rows.values(), key=lambda r: -int(r[14]))
+by_name = defaultdict(list)
+for r in ordered:
+    for term in {fold(r[1]), fold(r[2])}:
+        if term:
+            by_name[term].append(r)
+peers = defaultdict(set)
+for group in by_name.values():
+    for i, r in enumerate(group[:-1]):
+        population = int(r[14])
+        if r[0] in preferred or r[7] == 'PPLC' or not 0 < population < 250000:
+            continue
+        for other in group[i + 1:]:
+            if int(other[14]) * 2 >= population:
+                peers[r[0]].add(int(other[0]))
+
 cities = []
-for r in sorted(rows.values(), key=lambda r: -int(r[14])):
+for r in ordered:
     city = [r[1], r[8], admin_corrections.get(r[0], r[10]), float(r[4]), float(r[5]), int(r[0]),
             r[2] if r[2] != r[1] else '', *variants(r)]
     if r[0] in preferred:
         city.append({'prefer': preferred[r[0]]})
+    elif r[0] in peers:
+        city.append({'peers': sorted(peers[r[0]])})
     cities.append(city)
 with open('public/assets/cities.json', 'w', encoding='utf8') as dest:
     # One place per line keeps data updates reviewable.
     dest.write('[\n' + ',\n'.join(json.dumps(c, ensure_ascii=False, separators=(',', ':'))
                                  for c in cities) + '\n]\n')
-print(len(cities), 'places and', sum(len(c) - 7 for c in cities) - len(preferred), 'alternate names')
+print(len(cities), 'places and', sum(len(c) - 7 for c in cities) - len(preferred) - len(peers), 'alternate names')

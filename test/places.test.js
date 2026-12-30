@@ -171,3 +171,109 @@ test('each curated name still maps to the selected GeoNames record after an inde
     assert.equal(city.id, Number(id), name)
   }
 })
+
+test('major names survive both directions, longer routes and round trips', () => {
+  for (const [left, right, a, b] of [
+    ['London', 'Boston', 'GB-ENG', 'US-MA'],
+    ['London', 'Toronto', 'GB-ENG', 'CA-08'],
+    ['New York', 'Rome', 'US-NY', 'IT-07'],
+    ['Paris', 'Dallas', 'FR-11', 'US-TX'],
+    ['San Francisco', 'Dublin', 'US-CA', 'IE-L'],
+    ['Delhi', 'Srinagar', 'IN-07', 'IN-12'],
+    ['Kolkata', 'Bali', 'IN-28', 'ID-02'],
+    ['Boston', 'Manchester', 'US-MA', 'GB-ENG'],
+  ]) {
+    for (const [text, expected] of [
+      [left + ' > ' + right, [a, b]],
+      [right + ' > ' + left, [b, a]],
+      [left + ' ↔ ' + right, [a, b, a]],
+      ['Seoul > ' + left + ' > ' + right + ' > Tokyo', ['KR-11', a, b, 'JP-40']],
+    ]) {
+      const legs = plan(text).legs
+      const stops = [legs[0].from, ...legs.map((leg) => leg.to)]
+      assert.deepEqual(
+        stops.map((c) => c.cc + '-' + c.admin),
+        expected,
+        text,
+      )
+      assert.ok(!stops.some((c) => c.tie), text)
+    }
+  }
+})
+
+test('every ordered pair of major destinations preserves both IDs except four local journeys', () => {
+  const cities = new Map()
+  for (const row of readFileSync('test/major-cities.txt', 'utf8').trim().split('\n')) {
+    for (const name of row.slice(3).split('|')) {
+      const city = find(name)[0]
+      assert.equal(city.cc, row.slice(0, 2), name)
+      cities.set(name, city)
+    }
+  }
+  const changes = []
+  let count = 0
+  for (const [a, origin] of cities)
+    for (const [b, destination] of cities) {
+      if (a === b) continue
+      const text = a + ' > ' + b
+      const { from, to } = plan(text).legs[0]
+      assert.ok(!from.tie && !to.tie, text)
+      assert.ok(from.id === origin.id || to.id === destination.id, text)
+      if (from.id !== origin.id || to.id !== destination.id) changes.push([text, from.id, to.id])
+      count++
+    }
+  assert.ok(count >= 33306)
+  assert.deepEqual(changes.sort(), [
+    ['Boston > Portland', 4930956, 4975802],
+    ['Detroit > Toledo', 4990729, 5174035],
+    ['Portland > Boston', 4975802, 4930956],
+    ['Toledo > Detroit', 5174035, 4990729],
+  ])
+})
+
+test('only comparable names with unambiguous nearby evidence switch', () => {
+  assert.equal(plan('Boston > Springfield').legs[0].to.admin, 'MA')
+  assert.equal(plan('Boston > Springfield, Missouri').legs[0].to.admin, 'MO')
+  assert.equal(plan('Boston, England > Portland').legs[0].to.admin, 'OR')
+  assert.equal(plan('Boston > Portland [5746545]').legs[0].to.admin, 'OR')
+  assert.equal(plan('Detroit > Toledo 🇪🇸').legs[0].to.cc, 'ES')
+  for (const text of [
+    'London > Springfield',
+    'London > Springfield, USA',
+    'Boston > Portland > Seattle',
+    'Detroit > Toledo > Madrid',
+  ]) {
+    assert.equal(plan(text).legs[0].to.tie, true, text)
+  }
+  assert.ok(!plan('London > Springfield, Illinois').legs[0].to.tie)
+  const { pairs } = parse('Boston > Portland > Bangor', find)
+  assert.equal(pairs[0].to.admin, 'ME')
+  assert.equal(pairs[1].to.tie, true)
+  assert.equal(plan(selectPlace(pairs, 1, 1, find('Bangor, Maine')[0])).legs[1].to.admin, 'ME')
+})
+
+test('mutual guesses cannot switch both ends, even inside a longer chain', () => {
+  const lookup = cityIndex([
+    ['West', 'US', 'CA', 33, -117, 1, '', { peers: [2] }],
+    ['West', 'US', 'MA', 42, -71, 2, ''],
+    ['East', 'US', 'MA', 42, -72, 3, '', { peers: [4] }],
+    ['East', 'US', 'CA', 33, -118, 4, ''],
+    ['Far', 'US', 'TX', 30, -98, 5, ''],
+  ])
+  for (const text of ['West > East', 'East > West', 'Far > West > East > Far']) {
+    const { pairs } = parse(text, lookup)
+    const leg = pairs.find((p) => !p.raw.includes('Far'))
+    assert.deepEqual([leg.from.id, leg.to.id].sort(), [1, 3])
+    assert.ok(leg.from.tie && leg.to.tie)
+  }
+})
+
+test('the demo retains the same seven GeoNames records and timing', () => {
+  const p = plan(readFileSync('sample.txt', 'utf8'))
+  assert.deepEqual(
+    p.cities.map((c) => c.id),
+    [1835848, 1850147, 1880252, 292223, 360630, 2988507, 2643743],
+  )
+  assert.ok(!p.cities.some((c) => c.tie))
+  assert.equal(p.frames, 789)
+})
