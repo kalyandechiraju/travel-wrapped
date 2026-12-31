@@ -1,3 +1,4 @@
+import { cache, cachedPng } from './scripts/art-cache.js'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
@@ -27,7 +28,19 @@ function file(path) {
 }
 const port = Number(process.env.PORT || 4173)
 export const server = createServer(async (req, res) => {
-  const path = file(req.url.split('?')[0])
+  const url = req.url.split('?')[0]
+  const sticker = url.match(/^\/stickers\/([1-9]\d{0,9}\.png)$/)
+  if (sticker) {
+    const data = await cachedPng(new URL(sticker[1], cache))
+    res.writeHead(data ? 200 : 204, {
+      'Content-Type': 'image/png',
+      'Cache-Control': 'no-store',
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'X-Content-Type-Options': 'nosniff',
+    })
+    return res.end(data)
+  }
+  const path = file(url)
   const body = path && (await readFile(new URL(path, import.meta.url)).catch(() => null))
   res.setHeader(
     'Content-Security-Policy',

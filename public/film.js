@@ -14,7 +14,6 @@ import {
 } from './paint.js'
 import { badge, flagFor } from './sticker.js'
 import { makePress } from './crumple.js'
-import { productName } from './brand.js'
 import { createEarth } from './globe.js'
 import { shot, pullback, number, kilometres } from './story.js'
 import { tracks } from './routes.js'
@@ -181,13 +180,9 @@ function recap(c, plan, cam, flags, u) {
     word(c, title.slice(0, split).trim(), 540, 111, 89, cream, 930)
     word(c, title.slice(split).trim(), 540, 198, 89, cream, 930)
   } else word(c, title, 540, 165, 136, cream, 940)
-  if (plan.credit)
-    word(c, productName + '  ·  FREE', 540, 248, 61, gold, 907, 'center', 'Barlow', 2)
-  else {
-    star(c, 347, 231, 16, gold)
-    star(c, 733, 231, 16, gold)
-    box(c, 384, 228, 312, 6, 2, gold)
-  }
+  star(c, 397, 238, 16, gold)
+  word(c, String(plan.year), 540, 260, 61, gold, 220, 'center', 'Barlow', 2)
+  star(c, 683, 238, 16, gold)
   c.restore()
   if (u > 0.94) {
     c.save()

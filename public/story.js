@@ -99,6 +99,7 @@ export function story(pairs, title) {
     cities,
     km,
     title,
+    year: new Date().getFullYear(),
     countries: countries.size,
     longest,
     focus,

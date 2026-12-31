@@ -1,3 +1,4 @@
+import { generate } from './stickers.js'
 import { readFile, mkdir, access } from 'node:fs/promises'
 import { resolve, dirname } from 'node:path'
 import { withEditor, edit, save } from './browser.js'
@@ -42,6 +43,25 @@ async function run() {
       while (await unresolved.count()) await unresolved.first().selectOption('0')
     }
     await page.waitForSelector('#export:enabled')
+    const command = process.env.TRAVEL_STICKER_GENERATOR
+    if (command) {
+      const jobs = await page.evaluate(
+        async () => (await (await import('/main.js')).getFilm()).missing,
+      )
+      const count = await generate(jobs, command, async (bytes) => {
+        const png = await page.evaluate(async (base64) => {
+          const { crop } = await import('/photos.js')
+          const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+          const canvas = await crop(new Blob([data], { type: 'image/png' }))
+          return canvas.toDataURL().split(',')[1]
+        }, bytes.toString('base64'))
+        return Buffer.from(png, 'base64')
+      })
+      if (count) {
+        await page.evaluate(async () => (await import('/main.js')).refresh())
+        await page.waitForSelector('#export:enabled')
+      }
+    }
     await save(page, path)
     console.log('Saved', path)
   })

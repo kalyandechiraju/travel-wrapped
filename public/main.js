@@ -1,3 +1,4 @@
+import { artwork } from './art.js'
 import { country, locationName, key, loadCityIndex } from './places.js'
 import { photoControl } from './photos.js'
 import { renderer } from './film.js'
@@ -203,7 +204,7 @@ function fail(message) {
   status.textContent = ''
   setReady(false)
 }
-async function refresh() {
+export async function refresh() {
   if (job) return
   stop()
   clearDownload()
@@ -234,9 +235,11 @@ async function refresh() {
     status.textContent = 'Preparing the preview…'
     const prepare = await rendering
     if (id !== generation) return
-    const draw = await prepare(plan, new Map(photos), $('style').value)
+    const { images, missing } = await artwork(plan.legs, photos)
     if (id !== generation) return
-    current = { plan, draw }
+    const draw = await prepare(plan, images, $('style').value)
+    if (id !== generation) return
+    current = { plan, draw, missing }
     seek.max = plan.frames - 1
     await show(0)
     if (id !== generation) return

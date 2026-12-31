@@ -1,22 +1,31 @@
-# travel-wrapped
+# <img src="public/mark.svg" width="36" height="36" alt=""> Travel Wrapped
+
+Turn your trips into a vertical globe video with illustrated city stickers. The local renderer needs no account or API key.
+
+## Try it with Grok or another AI agent
+
+Share your route and the project link. Include how you travelled if you want specific transport modes.
+
+```text
+I took the train from Paris to Amsterdam, then flew to Istanbul, Cairo, Bangkok and Sydney.
+
+Make my Travel Wrapped using https://github.com/kalyandechiraju/travel-wrapped
+```
+
+**For AI agents:** When someone shares an itinerary and this project link, follow the [video guide](GENERATE.md) to check the route, create vintage postcard stickers and return the finished MP4. Use the traveller’s own route.
+
+An agent needs terminal access and compatible Chrome or Chromium to export the MP4. Image tools may send individual place names to their provider. Ask for offline rendering to skip generation. See the [agent guide](GENERATE.md) for details.
 
 ![Frames from the fictional Seoul to London example, including Tokyo, the longest flight, Paris and the final totals](docs/preview.jpg)
 
-**Travel Wrapped** turns a list of trips into a vertical MP4 on your computer. No account, API key, paid service or remote map server.
-
-## Try these prompts with an AI agent
-
-Copy a prompt and swap in your trips. Each includes the [video guide](GENERATE.md).
-An agent with terminal access and a compatible Chrome or Chromium build can make the MP4.
-For a chat-only assistant, try the last prompt.
+## More prompts
 
 **Make a round-trip video**
 
 ```text
 I flew from Bengaluru to Singapore, then to Tokyo and back to Bengaluru.
 Make a vertical video called “My Asia Trip” and send me the MP4.
-Follow the guide below.
-https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
+https://github.com/kalyandechiraju/travel-wrapped
 ```
 
 **Combine two trips in a silent video**
@@ -25,7 +34,7 @@ https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
 I took a train from Paris, France to London, UK.
 On a separate trip, I drove from Boston, Massachusetts to Portland, Maine.
 Make one silent MP4 called “Two Getaways”. Don’t connect London to Boston.
-https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
+https://github.com/kalyandechiraju/travel-wrapped
 ```
 
 **Turn travel notes into a list to paste**
@@ -34,7 +43,7 @@ https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
 I flew from Kochi, India to Mumbai, then took a train to Pune.
 Format this for Travel Wrapped’s Paste list using the guide below.
 Return only the route, one leg per line, with the travel mode.
-https://github.com/kalyandechiraju/travel-wrapped/blob/main/GENERATE.md
+https://github.com/kalyandechiraju/travel-wrapped
 ```
 
 ## Open it
@@ -46,9 +55,17 @@ Use Node.js 20+ with npm and a recent Chrome or Chromium build with WebGL 2 and 
 
 If the port is busy, run `PORT=4174 npm start` on Linux and use the printed address. Use the loopback server. Opening the HTML as a file will not work.
 
-The globe opens in **Daylight**. Its bundled maps take 24.36 MB and combine satellite surface detail, shaded terrain and coastal shelves. **Night lights** loads a further 2.96 MB when selected. Choose **Night lights** or **Cut paper** for another look. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops get a balloon, folded glider or compass with their flag. Select a city to change it. Use the arrows to reorder stops and × to remove one. Each travel mode describes the trip to that stop. Editing stops preserves the film title and credit setting. Set your own title of up to 32 characters or leave it blank for “My travels”. The credit and sound each have their own switch.
+The globe opens in **Daylight**. Its bundled maps take 24.36 MB and combine satellite surface detail, shaded terrain and coastal shelves. **Night lights** loads a further 2.96 MB when selected. Choose **Night lights** or **Cut paper** for another look. Open **Check route & photos** and use **Add photo** to put a JPEG, PNG or WebP into a destination sticker. Photos are centre-cropped, limited to 15 MB each, reused across repeat visits and held only in this tab. The sample uses original illustrated landmarks for six cities. Other stops use [cached artwork](#destination-stickers) when available, then a balloon, folded glider or compass with their flag. Select a city to change it. Use the arrows to reorder stops and × to remove one. Each travel mode describes the trip to that stop. Editing stops preserves the film title and intro setting. Set your own title of up to 32 characters or leave it blank for “My travels”. The demo intro and sound each have their own switch. The end screen shows the current year from your device.
 
 Use the play button or drag the timeline. Preview can skip frames on a slow computer. The exporter renders every frame in order at 1080 × 1920 and 30 fps, using limited-range H.264 in MP4 and optional 48 kHz AAC. It can take several minutes on software graphics. Leave the tab open. You can cancel, or save the completed file again.
+
+## Destination stickers
+
+Agents can create missing art with their own image tools. The [agent guide](GENERATE.md#4-make-missing-destination-stickers) covers the workflow. To see the prompts and output paths yourself, run `node scripts/stickers.js trips.txt`. The JSON contains the matched route and one sticker request per missing destination, even on repeat visits.
+
+The editor and CLI use your photo first, then a built-in landmark, then a local `.stickers/<GeoNames ID>.png` file, then Canvas artwork. Use landscape PNGs under 15 MB. The centre crop is 800 × 480. Reload the route after adding files. The cache is ignored by Git and persists until you delete the files. Cached filenames can reveal destinations.
+
+For automatic generation during CLI export, set `TRAVEL_STICKER_GENERATOR` to the absolute path of a trusted executable. It receives one city illustration prompt as its only argument and writes PNG, JPEG or WebP bytes to stdout. It has two minutes per missing city. Failed images fall back to Canvas. The editor never runs commands. No generator is bundled. External tools may send the city name and region to a provider and incur charges. Leave the variable unset for offline use.
 
 ## Text format
 
@@ -105,11 +122,11 @@ Boston > Portland | train
 npm run export -- short.txt output/short.mp4 "New England"
 ```
 
-Use a new output path for each run. The title is optional. Use `--silent` for video only. Include `--credit` to show the demo intro and credit. The command prints automatic choices and alternatives before rendering. A close match stops the export. Add a country, state or GeoNames ID to the input, or pass `--accept-defaults` to keep the displayed choices. All flags work with or without a title.
+Use a new output path for each run. The title is optional. Use `--silent` for video only. Include `--credit` to show the demo intro. The command prints automatic choices and alternatives before rendering. A close match stops the export. Add a country, state or GeoNames ID to the input, or pass `--accept-defaults` to keep the displayed choices. All flags work with or without a title.
 
 The command starts a temporary loopback server and drives the same page and export button in installed Chrome. Set `CHROME_PATH` to the executable path for Chromium or a nonstandard Chrome installation. Some Chromium builds lack H.264 encoding. To limit rendering to four CPUs on Linux, prepend `taskset -c 0-3` to the command. Set TMPDIR and npm_config_cache to an existing scratch directory if you want to control where temporary files go.
 
-There is no trip upload, tracking or user account. Only local assets are requested, including flags matched to the itinerary. The server binds to 127.0.0.1, serves an allowlist of files and keeps no request log. Reloading clears the editor. See [credits and suggested attribution](CREDITS.md) before sharing a video.
+The local editor has no trip upload, tracking or user account. It requests only local assets, including flags and cached stickers. The server binds to 127.0.0.1, serves an allowlist of files and keeps no request log. Reloading clears the editor. See [credits and suggested attribution](CREDITS.md) before sharing a video.
 
 ## Development
 
